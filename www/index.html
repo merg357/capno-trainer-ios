@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Capno Trainer — Capnography Waveform Trainer</title>
+<style>
+/* ===== Mergify Design Standard v1 — kit tokens + motion (verbatim) ===== */
+/* Mergify Design Standard v1 — tokens.css
+   Single source of design tokens for HTML/WebView apps and web artifacts.
+   Dark-first: dark palette is the default; light is an explicit opt-in via
+   [data-theme="light"] on <html>. Never hard-code colors/spacing in app CSS —
+   reference these variables. Values follow Material 3 roles + M3 Expressive
+   shape/type direction, hand-tuned for Jim's dark premium apps (PepVault pilot).
+   Source basis: https://m3.material.io (color roles, type scale, shape scale,
+   motion tokens) — see ../../RESEARCH.md. */
+
+:root {
+  /* ---- Color (dark-first, M3 roles) ---- */
+  --bg:            #0b1017;  /* background */
+  --surface:       #111927;  /* surface */
+  --surface-1:     #16202f;  /* surface-container-low */
+  --surface-2:     #1b2839;  /* surface-container */
+  --surface-3:     #22334a;  /* surface-container-high */
+  --on-surface:    #e6eef7;  /* on-surface */
+  --on-variant:    #9db0c5;  /* on-surface-variant */
+  --outline:       #2c3e55;  /* outline-variant */
+  --primary:       #2dd4bf;  /* teal accent (fleet accent) */
+  --primary-ink:   #062a26;  /* text on primary */
+  --primary-dim:   rgba(45, 212, 191, .14);
+  --accent-grad:   linear-gradient(135deg, #14b8a6, #2dd4bf 55%, #67e8f9);
+  --success:       #34d399;
+  --warning:       #fbbf24;
+  --danger:        #f87171;
+  --danger-dim:    rgba(248, 113, 113, .13);
+  --scrim:         rgba(3, 7, 12, .62);
+
+  /* ---- Spacing (4pt scale) ---- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  --page-pad: var(--sp-4);
+  --tap-min: 44px; /* minimum touch target */
+
+  /* ---- Radius (M3 shape scale, Expressive leans larger) ---- */
+  --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --r-xl: 20px; --r-2xl: 28px; --r-full: 999px;
+
+  /* ---- Elevation (shadow levels 1–3, dark-tuned) ---- */
+  --el-1: 0 1px 2px rgba(0,0,0,.35), 0 1px 6px rgba(0,0,0,.22);
+  --el-2: 0 4px 10px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.25);
+  --el-3: 0 10px 28px rgba(0,0,0,.5),  0 4px 8px rgba(0,0,0,.3);
+
+  /* ---- Type scale (M3 roles, system font stack — offline safe) ---- */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+  --fs-display: 28px; --lh-display: 34px;
+  --fs-title:   20px; --lh-title:   26px;
+  --fs-heading: 16px; --lh-heading: 22px;
+  --fs-body:    15px; --lh-body:    21px;
+  --fs-label:   13px; --lh-label:   18px;
+  --fs-caption: 12px; --lh-caption: 16px;
+
+  /* ---- Motion ----
+     Durations follow M3: short 50–200ms (micro), medium 250–400ms (screens),
+     long 450–600ms (large surfaces). Product UI in this fleet: stay ≤300ms
+     except sheets/hero moments. Animate transform + opacity ONLY. */
+  --dur-1: 90ms;   /* press feedback */
+  --dur-2: 160ms;  /* chips, toggles, small fades */
+  --dur-3: 240ms;  /* screen transitions, list items */
+  --dur-4: 320ms;  /* sheets, container transforms */
+  --dur-5: 480ms;  /* hero / success moments only */
+  /* M3 easings (official web conversions, m3.material.io/styles/motion) */
+  --ease-standard:        cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized:      cubic-bezier(0.2, 0, 0, 1);
+  --ease-emph-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-emph-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  /* Spring approximations. True M3 Expressive springs are physics
+     (spatial default: dampingRatio 0.8 / stiffness 380; fast: 0.6 / 800) —
+     CSS cannot run them, so these cubic-beziers approximate the feel:
+     a slight overshoot for spatial moves, none for fades/color. */
+  --ease-spring:        cubic-bezier(0.34, 1.35, 0.44, 1);  /* spatial, gentle overshoot */
+  --ease-spring-snappy: cubic-bezier(0.3, 1.6, 0.5, 1);     /* fast spatial */
+  --ease-out:           cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out:        cubic-bezier(0.4, 0, 0.2, 1);
+
+  --nav-h: 64px; /* fixed bottom navigation height */
+}
+
+[data-theme="light"] {
+  --bg: #f4f7fa; --surface: #ffffff; --surface-1: #eef3f8;
+  --surface-2: #e5edf4; --surface-3: #d9e4ef;
+  --on-surface: #12202f; --on-variant: #4d627a; --outline: #c3d2e0;
+  --primary: #0d9488; --primary-ink: #ffffff;
+  --primary-dim: rgba(13, 148, 136, .12);
+  --scrim: rgba(18, 32, 47, .45);
+  --el-1: 0 1px 2px rgba(18,32,47,.08), 0 1px 6px rgba(18,32,47,.06);
+  --el-2: 0 4px 10px rgba(18,32,47,.1), 0 2px 4px rgba(18,32,47,.07);
+  --el-3: 0 10px 28px rgba(18,32,47,.16), 0 4px 8px rgba(18,32,47,.09);
+}
+
+/* ---- Capno Trainer token overrides (app seed + verified trace) ----
+   --trace is the capnogram trace color: it is part of the verified waveform
+   rendering and is preserved exactly, here as a token. --wave-bg is the
+   monitor surface behind the trace (value preserved from the original). */
+:root{color-scheme:dark;
+  --trace:#ffd84d; --wave-bg:#05080f;
+  --header-grad:linear-gradient(160deg, #115e59, #0e2a33 60%, #0b1220);
+  --fs-input:16px}
+
+/* ===== kit motion.css (verbatim, incl. reduced-motion gate) ===== */
+/* Mergify Design Standard v1 — motion.css
+   Rules (non-negotiable):
+   1. Animate transform + opacity ONLY (compositor-friendly, 60fps).
+      Never animate width/height/top/left/margin in product UI.
+   2. Every animation below is disabled by the prefers-reduced-motion block
+      at the bottom. That block is part of the standard — never ship
+      motion.css without it.
+   3. Durations/easings come from tokens.css. No ad-hoc timings. */
+
+.screen { animation: screen-in var(--dur-3) var(--ease-emph-decelerate) both; }
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.screen-exit { animation: screen-out var(--dur-2) var(--ease-emph-accelerate) both; }
+@keyframes screen-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
+}
+
+/* Card / list item entrance (stagger by setting --i per item in JS/HTML) */
+.rise { animation: rise var(--dur-3) var(--ease-emph-decelerate) both;
+        animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px) scale(.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* List item states used by the FLIP animator (transitions.js) */
+.flip-item { transition: transform var(--dur-3) var(--ease-spring),
+                        opacity  var(--dur-2) var(--ease-standard); }
+.flip-enter { opacity: 0; transform: translateY(10px) scale(.98); }
+.flip-leave { opacity: 0; transform: scale(.96); position: absolute; }
+
+/* Press feedback: every tappable gets this class or is a .btn/.chip */
+.pressable { transition: transform var(--dur-1) var(--ease-out),
+                         opacity var(--dur-1) var(--ease-out); }
+.pressable:active { transform: scale(.97); opacity: .88; }
+
+/* Chip / toggle selection */
+.chip { transition: background-color var(--dur-2) var(--ease-standard),
+                    color var(--dur-2) var(--ease-standard),
+                    transform var(--dur-1) var(--ease-out); }
+.chip:active { transform: scale(.95); }
+
+/* Progress / depletion bar: JS sets --val (0–100); width is set via
+   transform scaleX so we never animate width. Bar element is full-width,
+   transform-origin left. */
+.bar-fill { transform-origin: left center;
+            transition: transform var(--dur-4) var(--ease-spring),
+                        background-color var(--dur-3) var(--ease-standard); }
+
+/* Count-up numbers get a subtle pop when the value changes */
+.pop { animation: pop var(--dur-3) var(--ease-spring) both; }
+@keyframes pop {
+  0% { transform: scale(1); } 40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Skeleton shimmer (loading placeholders). Transform-only shimmer:
+   a highlight band translating across a muted block. */
+.skeleton { position: relative; overflow: hidden; background: var(--surface-2);
+            border-radius: var(--r-md); min-height: 18px; }
+.skeleton::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%,
+    rgba(255,255,255,.08) 50%, transparent 70%);
+  transform: translateX(-100%); animation: shimmer 1.3s var(--ease-in-out) infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* Success check: draw-in circle + tick (SVG stroke-dashoffset is a paint
+   property, used ONLY for this one signature mark — keep it small). */
+.success-check { width: 56px; height: 56px; }
+.success-check circle, .success-check path {
+  fill: none; stroke: var(--success); stroke-width: 3; stroke-linecap: round;
+  stroke-linejoin: round; }
+.success-check circle { stroke-dasharray: 151; stroke-dashoffset: 151;
+  animation: draw var(--dur-4) var(--ease-out) forwards; }
+.success-check path { stroke-dasharray: 40; stroke-dashoffset: 40;
+  animation: draw var(--dur-3) var(--dur-2) var(--ease-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* View Transitions API (transitions.js uses document.startViewTransition).
+   Same-document transitions are Baseline 2025 (Chrome 111+, Safari 18+,
+   Firefox 144+). Fallback without the API = instant swap, still correct. */
+::view-transition-old(root) { animation: vt-out var(--dur-2) var(--ease-emph-accelerate) both; }
+::view-transition-new(root) { animation: vt-in var(--dur-3) var(--ease-emph-decelerate) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in  { from { opacity: 0; transform: translateY(10px); } }
+
+/* Sheet entrance */
+.sheet { animation: sheet-in var(--dur-4) var(--ease-spring) both; }
+@keyframes sheet-in {
+  from { opacity: .6; transform: translateY(48px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.toast { animation: toast-in var(--dur-3) var(--ease-spring) both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* Toast LAYOUT (kit components.css) — the rules above are motion.css only.
+   Without these, the toast renders in-flow and its check SVG is
+   unconstrained (giant check, no visible text). Fix pass 2026-11-16 (D1):
+   inlined verbatim from design-standard/kit/web/components.css. */
+.toast-wrap { position: fixed; left: 0; right: 0; z-index: 50; display: flex;
+  justify-content: center; pointer-events: none;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); }
+.toast { background: var(--surface-3); color: var(--on-surface); border: 1px solid var(--outline);
+  box-shadow: var(--el-2); border-radius: var(--r-full); padding: var(--sp-2) var(--sp-4);
+  display: flex; align-items: center; gap: var(--sp-2); font-weight: 600;
+  font-size: var(--fs-label); max-width: 92vw; }
+.toast svg { width: 18px; height: 18px; color: var(--success); flex: none; }
+
+/* ---- MANDATORY reduced-motion gate — do not remove ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+/* ===== Capno Trainer app CSS — kit tokens only ===== */
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--on-surface);font-family:var(--font);
+  font-size:var(--fs-body);line-height:var(--lh-body);
+  padding:var(--sp-4) var(--page-pad) calc(var(--nav-h) + var(--sp-6) + env(safe-area-inset-bottom, 0px));
+  max-width:760px;margin:0 auto}
+h1{font-size:var(--fs-title);line-height:var(--lh-title);letter-spacing:-.01em;
+  display:flex;align-items:center;gap:var(--sp-2)}
+h1 svg{width:24px;height:24px;color:var(--primary);flex:none}
+h2{font-size:var(--fs-heading);line-height:var(--lh-heading);margin-bottom:var(--sp-2)}
+h3{font-size:var(--fs-heading);line-height:var(--lh-heading);margin:var(--sp-3) 0 var(--sp-2)}
+p,li{line-height:1.55}
+.mut{color:var(--on-variant)} .small{font-size:var(--fs-caption);line-height:var(--lh-caption)}
+.tagline{color:var(--primary);font-size:var(--fs-label);font-weight:600;margin-top:2px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3);
+  margin-bottom:var(--sp-3);background:var(--header-grad);
+  border:1px solid var(--outline);border-radius:var(--r-xl);
+  padding:var(--sp-4);box-shadow:var(--el-1)}
+.pill{background:var(--surface-2);border:1px solid var(--outline);border-radius:var(--r-full);
+  padding:5px 11px;font-size:var(--fs-caption);white-space:nowrap}
+.pill b{color:var(--trace)}
+.card{background:var(--surface-1);border:1px solid var(--outline);border-radius:var(--r-xl);
+  padding:var(--sp-4);margin:var(--sp-3) 0;box-shadow:var(--el-1)}
+.card.flat{background:var(--surface)}
+button{cursor:pointer;border:1px solid var(--outline);background:var(--surface-2);
+  color:var(--on-surface);border-radius:var(--r-md);padding:10px 14px;
+  font-size:var(--fs-body);font-weight:600;min-height:var(--tap-min);
+  transition:transform var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out),
+              background-color var(--dur-2) var(--ease-standard)}
+button:active{transform:scale(.97);opacity:.9}
+button.primary{background:var(--accent-grad);color:var(--primary-ink);border-color:transparent}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:default;pointer-events:none}
+button.sel{outline:2px solid var(--primary);background:color-mix(in srgb, var(--primary) 22%, var(--surface-2))}
+button.correct{outline:2px solid var(--success);background:color-mix(in srgb, var(--success) 18%, var(--surface-1))}
+button.wrong{outline:2px solid var(--danger);background:color-mix(in srgb, var(--danger) 18%, var(--surface-1))}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{padding:16px 12px;text-align:left}
+.grid button span{display:block;font-weight:400;font-size:var(--fs-caption);color:var(--on-variant);margin-top:3px}
+.grid button.primary span{color:var(--primary-ink)}
+.view{display:none}
+.view.on{display:block;animation:screen-in var(--dur-3) var(--ease-emph-decelerate) both}
+canvas.wave{width:100%;height:190px;display:block;background:var(--wave-bg);
+  border:1px solid var(--outline);border-radius:var(--r-md)}
+.readouts{display:flex;gap:10px;margin:10px 0}
+.readout{flex:1;background:var(--wave-bg);border:1px solid var(--outline);
+  border-radius:var(--r-md);padding:8px 12px;text-align:center}
+.readout .num{font-size:26px;font-weight:800;color:var(--trace);font-variant-numeric:tabular-nums}
+.readout .lab{font-size:11px;color:var(--on-variant);text-transform:uppercase;letter-spacing:.08em}
+.readout.hiddenNums .num{color:var(--on-variant)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.controls select{background:var(--surface-2);color:var(--on-surface);border:1px solid var(--outline);
+  border-radius:var(--r-sm);padding:9px;font-size:var(--fs-input);min-height:var(--tap-min)}
+.controls label{font-size:var(--fs-label);color:var(--on-variant);display:flex;gap:6px;align-items:center}
+.optlist{display:grid;gap:8px;margin:10px 0}
+.optlist button{text-align:left;animation:rise var(--dur-3) var(--ease-emph-decelerate) both}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-label)}
+th,td{padding:7px 6px;border-bottom:1px solid var(--outline);text-align:left}
+th{color:var(--on-variant);font-weight:600}
+.weak{color:var(--warning);font-weight:700}
+.feedback{border-radius:var(--r-md);padding:12px;margin:10px 0;font-size:var(--fs-body);line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.good{background:color-mix(in srgb, var(--success) 14%, var(--surface-1));border:1px solid var(--success)}
+.feedback.bad{background:color-mix(in srgb, var(--danger) 14%, var(--surface-1));border:1px solid var(--danger)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.legend span{font-size:11px;border:1px solid var(--outline);border-radius:var(--r-full);padding:3px 9px;color:var(--on-variant)}
+.legend b{color:var(--on-surface)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--outline);display:flex}
+nav.bottom button{flex:1 1 0;min-width:0;appearance:none;background:none;border:0;
+  color:var(--on-variant);font:inherit;font-size:11px;font-weight:600;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:6px 4px;min-height:0;border-radius:0;
+  transition:color var(--dur-2) var(--ease-standard), transform var(--dur-1) var(--ease-out)}
+nav.bottom button:active{transform:scale(.94)}
+nav.bottom button svg{width:23px;height:23px;flex:none}
+nav.bottom button.on{color:var(--primary)}
+nav.bottom button .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.price{border:1px dashed var(--primary);border-radius:var(--r-md);padding:10px 12px;margin-top:10px}
+.disc{font-size:var(--fs-caption);color:var(--on-variant);line-height:1.55}
+.stem{font-size:var(--fs-body);line-height:1.55;background:var(--surface);
+  border-left:3px solid var(--primary);padding:10px 12px;border-radius:0 var(--r-md) var(--r-md) 0;margin:10px 0}
+.progress{font-size:var(--fs-caption);color:var(--on-variant);margin-bottom:6px}
+.btn{appearance:none;border:1px solid var(--outline);background:var(--surface-2);
+  color:var(--on-surface);font:inherit;font-weight:600;cursor:pointer;
+  border-radius:var(--r-full);padding:0 var(--sp-5);min-height:var(--tap-min);
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:transform var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out)}
+.btn:active{transform:scale(.97);opacity:.9}
+.scorebig{font-size:var(--fs-display);line-height:var(--lh-display);font-weight:800;color:var(--trace)}
+ul.tight{padding-left:18px} ul.tight li{margin:3px 0}
+
+/* FIXED bottom navigation — kit standard: max 5 slots, flex:1, icon over
+   label, no horizontal scrolling. A 5th "More" slot opens the sheet. */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--outline);display:flex}
+.bottom-nav button{flex:1 1 0;min-width:0;appearance:none;background:none;border:0;
+  color:var(--on-variant);font:inherit;font-size:11px;font-weight:600;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:6px 4px;min-height:0;border-radius:0;
+  transition:color var(--dur-2) var(--ease-standard), transform var(--dur-1) var(--ease-out)}
+.bottom-nav button:active{transform:scale(.94)}
+.bottom-nav button svg{width:23px;height:23px;flex:none}
+.bottom-nav button.on,.bottom-nav button.active{color:var(--primary)}
+.bottom-nav button .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Bottom sheet + scrim (kit) */
+.scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:scrim-in var(--dur-2) var(--ease-standard) both}
+@keyframes scrim-in{from{opacity:0}to{opacity:1}}
+.scrim[hidden]{display:none}
+.sheet{background:var(--surface-1);width:100%;max-width:640px;max-height:86dvh;
+  overflow-y:auto;border-radius:var(--r-2xl) var(--r-2xl) 0 0;padding:var(--sp-5);
+  display:flex;flex-direction:column;gap:var(--sp-4);box-shadow:var(--el-3)}
+.sheet .grab{width:40px;height:4px;border-radius:var(--r-full);background:var(--outline);margin:0 auto}
+.sheet h3{font-size:var(--fs-heading);line-height:var(--lh-heading)}
+.sheet-item{display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;
+  background:var(--surface-2);color:var(--on-surface);border:1px solid var(--outline);
+  border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);font:inherit;font-weight:600;
+  cursor:pointer;min-height:var(--tap-min);
+  transition:transform var(--dur-1) var(--ease-out), background-color var(--dur-2) var(--ease-standard)}
+.sheet-item:active{transform:scale(.97)}
+.sheet-item svg{width:22px;height:22px;flex:none;color:var(--primary)}
+
+/* ===== Capno Trainer v1.2 — landing / anatomy / reference / clinical cards ===== */
+/* Status-bar / nav-bar insets (v1.2 shell fix): the native shell pushes the
+   REAL window insets in as --sat / --sab (CSS px). The v1.1 shell's native
+   WebView padding never took effect under edge-to-edge enforcement —
+   measured on the v1.1 binary at 1280x2856: header card top at 42px vs a
+   ~63px status bar. max() with env() keeps browser previews and
+   non-instrumented shells behaving exactly as before. */
+:root{--sat:0px;--sab:0px}
+body{padding-top:calc(max(var(--sat), env(safe-area-inset-top, 0px)) + var(--sp-4))}
+nav.bottom{height:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom, 0px)));
+  padding-bottom:max(var(--sab), env(safe-area-inset-bottom, 0px))}
+.toast-wrap{bottom:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom, 0px)) + var(--sp-3))}
+.scrim .sheet{padding-bottom:calc(var(--sp-5) + max(var(--sab), env(safe-area-inset-bottom, 0px)))}
+.hero-wave{width:100%;height:150px;display:block;background:var(--wave-bg);
+  border:1px solid var(--outline);border-radius:var(--r-md)}
+.tiergrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:560px){.tiergrid{grid-template-columns:1fr}}
+.tier{border:1px solid var(--outline);border-radius:var(--r-md);padding:10px 12px;background:var(--surface)}
+.tier.pro{border-color:var(--primary)}
+.tier h4{font-size:var(--fs-label);margin-bottom:6px}
+.tier ul{padding-left:18px}
+.tier li{margin:3px 0;font-size:var(--fs-label);line-height:1.5}
+.steps{padding-left:20px}
+.steps li{margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button.sel{outline:2px solid var(--primary);background:color-mix(in srgb, var(--primary) 22%, var(--surface-2))}
+.anat-svg{width:100%;height:auto;display:block;background:var(--wave-bg);
+  border:1px solid var(--outline);border-radius:var(--r-md)}
+.anat-svg .hot{fill:rgba(45,212,191,.14);stroke:rgba(45,212,191,.55);stroke-width:1;cursor:pointer}
+.anat-svg .hot.sel{fill:rgba(255,216,77,.25);stroke:var(--trace);stroke-width:2}
+.anat-svg text{fill:var(--on-surface);font-size:13px;font-weight:700}
+.refsec h3{margin-top:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--outline);font-size:var(--fs-label)}
+.kv b{color:var(--trace);white-space:nowrap}
+.gloss dt{font-weight:700;margin-top:10px}
+.gloss dd{color:var(--on-variant);line-height:1.55;margin-top:2px}
+.clin h3:first-child{margin-top:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Capno Trainer</h1>
+    <div class="tagline">Read the waveform. Trust the waveform.</div>
+  </div>
+  <div class="pill">🔥 Streak: <b id="streakPill">0</b> day(s)</div>
+</header>
+
+<!-- HOME -->
+<section class="view on" id="view-home">
+  <div class="card">
+    <button class="ghost" data-go="landing" style="margin-bottom:10px">👋 New here? Start with the tour →</button>
+    <h2>Train your eye</h2>
+    <p>Capnography is a picture, not a number — and nobody hands you enough pictures in school. Every wave here is <b>generated in code</b>, so no two practice traces are ever alike.</p>
+    <div class="grid" style="margin-top:12px">
+      <button class="primary" data-go="learn">📚 Learn<span id="learnBtnSub">Core patterns — 4 of 13 (Pro unlocks all)</span></button>
+      <button data-go="quiz">⚡ Quick 10 Quiz<span>Random waves, scored set</span></button>
+      <button data-go="scenarios">🚑 Scenarios<span>Vignettes with debriefs</span></button>
+      <button data-go="accuracy">🎯 My Accuracy<span>Find the patterns you miss</span></button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <button data-go="exam">⏱ Timed Exam<span>Pro — scored, on the clock</span></button>
+      <button data-go="drill">🛠 Drill Builder<span>Pro — your patterns, your set</span></button>
+    </div>
+    <p class="small mut" id="homeStats" style="margin-top:12px">No attempts yet — your stats build as you train.</p>
+    <div class="price">
+      <p class="small" id="homePriceText"><b>Free — core trainer included.</b> Learn the 4 core patterns and run the Quick 10 quiz on them. Capno Pro (one-time $0.99 via App Store, no subscription) unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder.</p>
+    </div>
+  </div>
+  <div class="card flat">
+    <p class="disc"><b>Educational study aid only.</b> Capno Trainer is not a medical device, does not provide diagnosis or treatment advice, and does not replace formal training, agency protocol or medical direction. Every waveform is generated — never recorded from a patient. Not affiliated with the American Heart Association. Full disclaimer in Settings.</p>
+  </div>
+</section>
+
+<!-- LEARN LIBRARY -->
+<section class="view" id="view-learn">
+  <h2>Learn — pattern library</h2>
+  <p class="mut small">Pick a pattern. Watch it breathe, read the annotation, then test yourself on it.</p>
+  <div id="learnList"></div>
+</section>
+
+<!-- WAVEFORM PLAYER (LEARN) -->
+<section class="view" id="view-player">
+  <button class="ghost" data-go="learn">← Library</button>
+  <h2 id="playerTitle" style="margin-top:8px"></h2>
+  <canvas class="wave" id="playerCanvas" width="680" height="190"></canvas>
+  <div class="readouts">
+    <div class="readout" id="playerEtBox"><div class="num" id="playerEt">--</div><div class="lab">EtCO₂ mmHg</div></div>
+    <div class="readout" id="playerRrBox"><div class="num" id="playerRr">--</div><div class="lab">Rate /min</div></div>
+  </div>
+  <div class="controls">
+    <button id="btnPause">⏸ Freeze</button>
+    <button id="btnVariation">🎲 New variation</button>
+    <label>Sweep <select id="sweepSel"><option value="15">Slow · 15 s</option><option value="10" selected>Normal · 10 s</option><option value="6">Fast · 6 s</option></select></label>
+    <label><input type="checkbox" id="chkHide"> Hide numbers (hard mode)</label>
+  </div>
+  <div class="legend" id="phaseLegend">
+    <span><b>Phase I</b> baseline / dead space</span><span><b>Phase II</b> expiratory upstroke</span><span><b>Phase III</b> plateau</span><span><b>Phase 0</b> inspiratory downstroke</span>
+  </div>
+  <div class="card flat">
+    <h3>What you're looking at</h3>
+    <p id="learnLook"></p>
+    <h3>Why it looks like that</h3>
+    <p id="learnWhy"></p>
+    <h3>What it usually means</h3>
+    <p id="learnMeans"></p>
+    <button class="primary" id="btnMini" style="margin-top:12px">Test me on this — 5 questions</button>
+  </div>
+  <div id="clinCard"></div>
+</section>
+
+<!-- QUIZ -->
+<section class="view" id="view-quiz">
+  <div class="progress" id="quizProg">Question 1 of 10</div>
+  <canvas class="wave" id="quizCanvas" width="680" height="190"></canvas>
+  <div class="readouts">
+    <div class="readout" id="quizEtBox"><div class="num" id="quizEt">--</div><div class="lab">EtCO₂ mmHg</div></div>
+    <div class="readout" id="quizRrBox"><div class="num" id="quizRr">--</div><div class="lab">Rate /min</div></div>
+  </div>
+  <div class="controls">
+    <button id="btnPauseQ">⏸ Freeze</button>
+    <button id="btnNewQ">🎲 New variation</button>
+    <label><input type="checkbox" id="chkHideQ"> Hide numbers (hard mode)</label>
+  </div>
+  <h3>1) What pattern is this?</h3>
+  <div class="optlist" id="quizOptions"></div>
+  <div id="valueBox" style="display:none">
+    <h3>2) <span id="valueQText"></span></h3>
+    <div class="optlist" id="valueOptions"></div>
+  </div>
+  <div class="feedback" id="quizFeedback"></div>
+  <button class="primary" id="quizNext" style="display:none">Next question →</button>
+</section>
+
+<!-- QUIZ RESULTS -->
+<section class="view" id="view-results">
+  <div class="card" style="text-align:center">
+    <div class="scorebig" id="resultsScore">0 / 10</div>
+    <p id="resultsLine"></p>
+    <p class="small mut" id="resultsDetail"></p>
+  </div>
+  <div class="card flat">
+    <h3>Patterns to review</h3>
+    <div id="resultsMissed"><p class="mut">Nothing missed. Clean set.</p></div>
+  </div>
+  <div class="controls">
+    <button class="primary" data-go="quiz" id="btnAgain">Run another set</button>
+    <button data-go="accuracy">See My Accuracy</button>
+    <button class="ghost" data-go="home">Home</button>
+  </div>
+</section>
+
+<!-- SCENARIO LIST -->
+<section class="view" id="view-scenarios">
+  <h2>Scenarios</h2>
+  <p class="mut small">A short call, a live waveform, two decisions: name the pattern, then pick the most appropriate next action. Both are scored in the debrief. Educational generalities only.</p>
+  <div id="scenList"></div>
+</section>
+
+<!-- SCENARIO RUN -->
+<section class="view" id="view-scenrun">
+  <button class="ghost" data-go="scenarios">← Scenarios</button>
+  <div class="stem" id="scenStem"></div>
+  <canvas class="wave" id="scenCanvas" width="680" height="190"></canvas>
+  <div class="readouts">
+    <div class="readout"><div class="num" id="scenEt">--</div><div class="lab">EtCO₂ mmHg</div></div>
+    <div class="readout"><div class="num" id="scenRr">--</div><div class="lab">Rate /min</div></div>
+  </div>
+  <div class="controls"><button id="btnPauseS">⏸ Freeze</button></div>
+  <h3>1) What pattern is this?</h3>
+  <div class="optlist" id="scenPatternOpts"></div>
+  <div id="scenActionBox" style="display:none">
+    <h3>2) Most appropriate next action?</h3>
+    <div class="optlist" id="scenActionOpts"></div>
+  </div>
+  <div class="feedback" id="scenDebrief"></div>
+  <button class="primary" id="scenDone" style="display:none">Back to scenarios</button>
+</section>
+
+<!-- ACCURACY -->
+<section class="view" id="view-accuracy">
+  <h2>My Accuracy</h2>
+  <p class="mut small">Pattern identification, per scenario, from every quiz and scenario attempt on this device.</p>
+  <div class="card">
+    <table><thead><tr><th>Pattern</th><th>Seen</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody id="accBody"></tbody></table>
+    <p id="accSummary" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings">
+  <h2>Settings &amp; about</h2>
+  <div class="card">
+    <h3>Education disclaimer</h3>
+    <p class="disc">Capno Trainer is an educational study aid for learning capnography waveform pattern recognition. It is <b>not a medical device</b>. It does not diagnose or treat any person, does not connect to any monitor or patient, and contains no patient data — every waveform is generated from parameters in code. It does not replace formal training, current course materials, agency protocol or medical direction. Always follow your local protocols and medical direction in real care. Capno Trainer is not affiliated with, endorsed by, or connected to the American Heart Association.</p>
+    <h3>Pricing</h3>
+    <p class="disc" id="settingsPriceText">Free — core trainer: 4 core patterns in Learn plus the Quick 10 quiz. Capno Pro is a one-time $0.99 purchase via App Store (no subscription) and unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder.</p>
+    <h3>Your data</h3>
+    <p class="disc">Attempts, accuracy and streak live only on this device, in the app's own storage. No account, no cloud, nothing leaves the device.</p>
+    <button id="btnErase" style="margin-top:10px">Erase all my stats</button>
+  </div>
+</section>
+
+
+<!-- PRO (v1.1) -->
+<section class="view" id="view-pro">
+  <button class="ghost" data-go="home">← Home</button>
+  <h2 style="margin-top:8px">Capno Pro</h2>
+  <div class="card" id="proCard"></div>
+  <div class="card flat">
+    <p class="disc">Purchases are processed by App Store and tied to your App Store account, so Restore works whenever you are signed in with the same account. The trainer itself still collects no data and runs fully offline — billing only confirms the unlock.</p>
+  </div>
+</section>
+
+<!-- TIMED EXAM (v1.1, Pro) -->
+<section class="view" id="view-exam">
+  <button class="ghost" data-go="home">← Home</button>
+  <h2 style="margin-top:8px">Timed Exam</h2>
+  <div id="examSetup">
+    <div class="card">
+      <p>Exam conditions: no feedback until the end, both parts of every question (pattern + value/trend), 45 seconds per question on the clock. Your score lands in Score History, and every answer still counts toward My Accuracy.</p>
+      <div class="controls" style="margin-top:10px">
+        <label>Questions <select id="examCountSel"><option value="10" selected>10 · 7:30</option><option value="20">20 · 15:00</option></select></label>
+      </div>
+      <button class="primary" id="btnExamStart">Start exam</button>
+      <p class="small mut" style="margin-top:10px">Leaving the exam early ends it and saves the questions you answered.</p>
+    </div>
+  </div>
+  <div id="examRun" style="display:none">
+    <div class="progress"><span id="examProg">Question 1 of 10</span> · ⏱ <span id="examTimer">7:30</span></div>
+    <canvas class="wave" id="examCanvas" width="680" height="190"></canvas>
+    <div class="readouts">
+      <div class="readout"><div class="num" id="examEt">--</div><div class="lab">EtCO₂ mmHg</div></div>
+      <div class="readout"><div class="num" id="examRr">--</div><div class="lab">Rate /min</div></div>
+    </div>
+    <h3>1) What pattern is this?</h3>
+    <div class="optlist" id="examOpts"></div>
+    <div id="examValBox" style="display:none">
+      <h3>2) <span id="examValQ"></span></h3>
+      <div class="optlist" id="examValOpts"></div>
+    </div>
+    <div class="controls"><button id="btnExamQuit">End exam now</button></div>
+  </div>
+  <div id="examDone" style="display:none">
+    <div class="card" style="text-align:center">
+      <div class="scorebig" id="examScore">0 / 10</div>
+      <p id="examDetail"></p>
+    </div>
+    <div class="card flat">
+      <h3>Review</h3>
+      <div id="examReview"></div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="btnExamAgain">New exam</button>
+      <button id="btnExamHistory">Score history</button>
+      <button class="ghost" data-go="home">Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- DRILL BUILDER (v1.1, Pro) -->
+<section class="view" id="view-drill">
+  <button class="ghost" data-go="home">← Home</button>
+  <h2 style="margin-top:8px">Drill Builder</h2>
+  <p class="mut small">Pick the patterns you want to drill, choose a set size, and run it through the quiz — same two-part questions, your patterns only.</p>
+  <div class="card">
+    <h3 style="margin-top:0">Patterns</h3>
+    <div id="drillChips"></div>
+    <h3>Set size</h3>
+    <div class="controls" id="drillCounts">
+      <button data-n="5">5</button><button data-n="10" class="sel">10</button><button data-n="15">15</button><button data-n="20">20</button>
+    </div>
+    <label style="display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="drillHide"> Hide numbers (hard mode)</label>
+    <button class="primary" id="btnDrillStart" disabled>Select at least one pattern</button>
+  </div>
+</section>
+
+<!-- SCORE HISTORY (v1.1, Pro) -->
+<section class="view" id="view-history">
+  <button class="ghost" data-go="home">← Home</button>
+  <h2 style="margin-top:8px">Score History</h2>
+  <p class="mut small">Every finished exam and training set on this device, newest first.</p>
+  <h3>Exams</h3>
+  <div id="histExams"></div>
+  <h3>Training sets</h3>
+  <div id="histSessions"></div>
+</section>
+
+<!-- LANDING (v1.2) -->
+<section class="view" id="view-landing">
+  <div class="card">
+    <canvas class="hero-wave" id="landCanvas" width="680" height="150"></canvas>
+    <h2 style="margin-top:12px">Read the waveform. Trust the waveform.</h2>
+    <p>Capno Trainer teaches you to read capnography the way experienced clinicians do — by the <b>shape</b> of the wave, not just the number. Every trace is generated in code from real waveform behaviour, so no two practice waves are ever alike, and every pattern comes with the clinical story behind it: what it means, what causes it, and what to do next.</p>
+    <div class="controls" style="margin-top:12px">
+      <button class="primary" data-go="home">Start training</button>
+      <button data-go="learn">Browse the patterns</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Free vs Pro — the honest rundown</h3>
+    <div class="tiergrid">
+      <div class="tier">
+        <h4>Free — the core trainer</h4>
+        <ul>
+          <li>4 core patterns in Learn: Normal, Hyperventilation, Hypoventilation, Shark-fin</li>
+          <li>A clinical card for each core pattern</li>
+          <li>Quick 10 quiz on the core 4</li>
+          <li>Core mini-drills (5 questions per pattern)</li>
+          <li>My Accuracy + training streak</li>
+        </ul>
+      </div>
+      <div class="tier pro">
+        <h4>Pro — one-time $0.99, no subscription</h4>
+        <ul>
+          <li>All 13 patterns + all 13 clinical cards</li>
+          <li>Waveform Anatomy — the interactive capnogram</li>
+          <li>Reference Library — values, CPR doctrine, special situations, glossary</li>
+          <li>All 12 scenarios with scored debriefs</li>
+          <li>Timed Exam, Score History and the Drill Builder</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small mut" style="margin-top:10px">Had Capno Trainer before the Pro update? Everything stays unlocked on this device — no purchase needed, ever.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">How to use Capno Trainer</h3>
+    <ol class="steps">
+      <li><b>Learn a pattern.</b> Open <b>Learn</b>, pick a pattern, and watch it breathe. Read <i>What you're looking at</i>, <i>Why it looks like that</i> and the clinical card — what it means, common causes, field actions. Freeze the trace, change the sweep speed, or hide the numbers for hard mode, then hit <i>Test me on this</i> for a 5-question mini-drill.</li>
+      <li><b>Run a Quick 10.</b> From Home or the Quiz tab: ten random waves, each scored in two parts — name the pattern, then call the value range or the trend. Free sets draw on the 4 core patterns; Pro draws on all 13.</li>
+      <li><b>Take a Timed Exam (Pro).</b> More → Timed Exam. Exam conditions: 10 or 20 questions, 45 seconds per question, no feedback until the end. Your score lands in Score History and every answer still counts toward My Accuracy.</li>
+      <li><b>Build a custom drill (Pro).</b> More → Drill Builder. Pick exactly the patterns you keep missing, choose 5–20 questions, optionally hide the numbers, and run it through the quiz.</li>
+      <li><b>Read My Accuracy.</b> More → My Accuracy (or the Home card). Per-pattern seen / correct / accuracy from every attempt on this device, with your weakest pattern flagged — drill that one next.</li>
+      <li><b>Restore a purchase.</b> More → Capno Pro → <b>Restore</b>. Purchases are tied to your App Store account; sign in with the same account and Restore re-applies Pro. Reinstalls and new phones included.</li>
+    </ol>
+    <div class="controls"><button class="primary" data-go="home">Start training</button><button data-go="pro">See Capno Pro</button></div>
+  </div>
+  <div class="card flat">
+    <p class="disc"><b>Educational study aid only.</b> Capno Trainer is not a medical device, does not provide diagnosis or treatment advice, and does not replace formal training, agency protocol or medical direction. Every waveform is generated — never recorded from a patient. Not affiliated with the American Heart Association. Full disclaimer in Settings.</p>
+  </div>
+</section>
+
+<!-- WAVEFORM ANATOMY (v1.2, Pro) -->
+<section class="view" id="view-anatomy">
+  <button class="ghost" data-go="learn">← Library</button>
+  <h2 style="margin-top:8px">Waveform anatomy</h2>
+  <p class="mut small">One normal breath, taken apart. Tap a phase or an angle — on the trace or in the list — for what it represents and what distorts it.</p>
+  <svg class="anat-svg" id="anatSvg" viewBox="0 0 680 250" role="img" aria-label="Annotated capnogram">
+    <path d="M16 196 H664" stroke="rgba(80,110,170,.4)" stroke-width="1"/>
+    <path d="M20 196 L150 196 L186 62 L322 54 L352 196 L478 196 L514 62 L650 54" fill="none" stroke="#ffd84d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect class="hot" data-anat="phase1" x="20" y="150" width="128" height="70" rx="8"/>
+    <rect class="hot" data-anat="phase2" x="150" y="60" width="40" height="140" rx="8"/>
+    <circle class="hot" data-anat="alpha" cx="196" cy="52" r="26"/>
+    <rect class="hot" data-anat="phase3" x="196" y="30" width="118" height="60" rx="8"/>
+    <rect class="hot" data-anat="phase4" x="312" y="24" width="42" height="52" rx="8"/>
+    <circle class="hot" data-anat="beta" cx="352" cy="66" r="24"/>
+    <rect class="hot" data-anat="phase0" x="330" y="120" width="44" height="90" rx="8"/>
+    <text x="52" y="238">Phase I</text>
+    <text x="128" y="46">Phase II</text>
+    <text x="238" y="18">Phase III</text>
+    <text x="330" y="238">Phase 0</text>
+    <text x="560" y="238">next breath →</text>
+  </svg>
+  <div class="chips" id="anatChips">
+    <button data-anat="phase1">Phase I</button>
+    <button data-anat="phase2">Phase II</button>
+    <button data-anat="alpha">α angle</button>
+    <button data-anat="phase3">Phase III</button>
+    <button data-anat="phase4">Phase IV</button>
+    <button data-anat="beta">β angle</button>
+    <button data-anat="phase0">Phase 0</button>
+  </div>
+  <div class="card flat">
+    <h3 id="anatTitle" style="margin-top:0">Tap a part of the trace</h3>
+    <p id="anatBody">Every pattern in the library is this breath with one part changed. Learn the parts and the patterns name themselves.</p>
+  </div>
+  <p class="small mut">Angles and phase definitions follow the standard capnography terminology (Bhavani-Shankar &amp; Philip). Full value tables live in the Reference Library.</p>
+</section>
+
+<!-- REFERENCE LIBRARY (v1.2, Pro) -->
+<section class="view" id="view-reference">
+  <button class="ghost" data-go="home">← Home</button>
+  <h2 style="margin-top:8px">Reference Library</h2>
+  <p class="mut small">The numbers and doctrine behind the trainer, compiled from the 2025 AHA Guidelines (Parts 8–9), the AHA CPR Quality statement and standard capnography references. Educational summaries — your protocols and medical direction govern real care.</p>
+
+  <div class="card refsec">
+    <h3 style="margin-top:0">Normal values</h3>
+    <div class="kv"><span>Normal EtCO₂ (perfusing patient)</span><b>35–45 mmHg</b></div>
+    <div class="kv"><span>PaCO₂ − EtCO₂ gradient (normal)</span><b>2–5 mmHg</b></div>
+    <p class="small" style="margin-top:8px">EtCO₂ is read at the very end of the Phase III plateau, just before inspiration. The gradient widens — EtCO₂ falls further below PaCO₂ — whenever dead space rises or pulmonary blood flow falls, which is why EtCO₂ tracks perfusion so well in arrest and shock.</p>
+  </div>
+
+  <div class="card refsec">
+    <h3 style="margin-top:0">Ventilation targets</h3>
+    <div class="kv"><span>Adult in arrest, advanced airway</span><b>10 /min</b></div>
+    <div class="kv"><span>Infant / child in arrest, advanced airway</span><b>20–30 /min</b></div>
+    <p class="small" style="margin-top:8px">With an advanced airway, compressions run continuously and breaths are given asynchronously — 1 breath every 6 seconds for an adult, every 2–3 seconds for infants and children (2025 AHA). After ROSC, ventilate toward normocapnia and avoid hyperventilation: blowing CO₂ down too far drops cerebral perfusion exactly when the brain is most vulnerable.</p>
+  </div>
+
+  <div class="card refsec">
+    <h3 style="margin-top:0">Capnography in CPR</h3>
+    <div class="kv"><span>CPR quality target</span><b>&gt; 10, ideally ≥ 20 mmHg</b></div>
+    <div class="kv"><span>ROSC signal</span><b>abrupt sustained rise</b></div>
+    <p class="small" style="margin-top:8px">With ventilation held steady, EtCO₂ is a flow meter for your compressions: the 2025 AHA Guidelines say physiologic parameters including EtCO₂ may be used to monitor and optimise CPR quality. A sudden, sustained rise — often stepping up into the normal 35–45 range — may be the first sign of ROSC; a rise of more than 10 mmHg may indicate ROSC, so check for a pulse at the next scheduled pause. Epinephrine and sodium bicarbonate can perturb the value transiently — confirm with a pulse check, not the number alone.</p>
+    <p class="small" style="margin-top:8px"><b>Tube confirmation:</b> continuous waveform capnography together with clinical assessment is the most reliable method for confirming and monitoring ETT placement (2025 AHA, Class 1). <b>Termination caution:</b> failing to exceed 10 mmHg after 20 minutes of ALS in an intubated patient may be used as <i>one component</i> of a multimodal termination decision — never the sole criterion — and no EtCO₂ cutoff should be used that way in a non-intubated patient. In prolonged arrest, a flat trace can reflect low pulmonary blood flow rather than tube position.</p>
+  </div>
+
+  <div class="card refsec">
+    <h3 style="margin-top:0">Special situations</h3>
+    <h3>DKA &amp; Kussmaul breathing</h3>
+    <p class="small">Metabolic acidosis drives compensatory hyperventilation — deep, rapid Kussmaul breaths blow off CO₂, so EtCO₂ falls as bicarbonate falls. In ED studies of markedly hyperglycaemic patients (glucose &gt; 550 mg/dL), an EtCO₂ of 21 mmHg or less was 100% specific for DKA in that cohort, and 35 or above excluded it; at glucose &gt; 250 mg/dL, a value above about 24.5 mmHg made DKA unlikely. A screening association, not a diagnosis — but a fast, deep breather with a low EtCO₂ deserves a glucose and a gas.</p>
+    <h3>Sepsis screening</h3>
+    <p class="small">EtCO₂ falls as lactate rises. In prehospital studies, an EtCO₂ of 25 mmHg or less — alongside suspected infection and SIRS criteria — screened for severe sepsis with a 93% negative predictive value, and non-survivors averaged about 26 mmHg against 30 in survivors. A normal EtCO₂ does not rule sepsis out; a low one in a sick, infected patient should raise your index of suspicion and speed the workup.</p>
+    <h3>Obstructive disease</h3>
+    <p class="small">Asthma and COPD stretch Phase II and tilt Phase III: the alpha angle opens past its normal 100–110°, the plateau never forms (the shark fin), and the EtCO₂ number can sit in the normal range while the airway is in serious trouble. Read the shape first. A rising EtCO₂ in a tiring asthmatic is ominous — it can mean ventilation is failing, not improving.</p>
+    <h3>Traumatic brain injury — ventilation caution</h3>
+    <p class="small">In severe TBI, target normocapnia — EtCO₂ roughly 35–40 mmHg — and avoid drifting below 35. Prolonged prophylactic hyperventilation to a PaCO₂ of 25 mmHg or less is not recommended (Brain Trauma Foundation, 4th ed.): sustained hypocapnia constricts cerebral vessels and can worsen secondary brain injury. Brief controlled hyperventilation is reserved for signs of active herniation while definitive treatment is arranged.</p>
+  </div>
+
+  <div class="card refsec">
+    <h3 style="margin-top:0">Glossary</h3>
+    <dl class="gloss">
+      <dt>EtCO₂</dt><dd>End-tidal carbon dioxide — the CO₂ concentration at the end of exhalation, read at the end of the Phase III plateau. The single number the waveform produces.</dd>
+      <dt>PaCO₂</dt><dd>Arterial CO₂ from a blood gas. Normally 2–5 mmHg above EtCO₂; the gap widens with dead space and low flow.</dd>
+      <dt>Capnogram / capnograph</dt><dd>The waveform tracing itself / the device that draws it. Capnometry is the number without the picture — the picture is where the diagnosis lives.</dd>
+      <dt>Dead space</dt><dd>Gas that is ventilated but takes no part in gas exchange — anatomical (airways), apparatus (circuit), and alveolar (ventilated but unperfused).</dd>
+      <dt>Alpha (α) angle</dt><dd>The angle between Phase II and Phase III, normally 100–110°. Opens up in obstructive disease.</dd>
+      <dt>Beta (β) angle</dt><dd>The angle between Phase III and the Phase 0 downstroke, normally about 90°. Increases with rebreathing.</dd>
+      <dt>Mainstream / sidestream</dt><dd>Where the sensor sits: in-line at the airway (mainstream) or aspirating a sample through a line to the monitor (sidestream) — sidestream adds a short sampling delay.</dd>
+      <dt>Minute ventilation</dt><dd>Rate × tidal volume — the total ventilation per minute, and the dial that sets CO₂ clearance.</dd>
+      <dt>Normocapnia</dt><dd>A normal CO₂ level. The post-ROSC and TBI target: neither blown off by hyperventilation nor allowed to climb.</dd>
+      <dt>ROSC</dt><dd>Return of spontaneous circulation — often announced first by an abrupt, sustained EtCO₂ rise during CPR.</dd>
+    </dl>
+  </div>
+  <p class="small mut">Sources: 2025 AHA Guidelines for CPR &amp; ECC, Parts 8–9; AHA CPR Quality scientific statement; Bhavani-Shankar &amp; Philip, Anesth Analg 2000; Brain Trauma Foundation, 4th ed.; Hunter et al., Am J Emerg Med 2013 / WestJEM 2018; DKA screening cohorts (2013–2015). Every value here is mapped in the build's SOURCES.md.</p>
+</section>
+
+<nav class="bottom" aria-label="Main">
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span class="lbl">Home</span></button>
+  <button data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="lbl">Learn</span></button>
+  <button data-go="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="lbl">Quiz</span></button>
+  <button data-go="scenarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h-6"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 15.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg><span class="lbl">Scenarios</span></button>
+  <button id="moreBtn" type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span class="lbl">More</span></button>
+</nav>
+
+<div class="scrim" id="moreScrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="More sections">
+    <div class="grab"></div>
+    <h3>More</h3>
+    <button class="sheet-item" data-go="landing">👋 New here? Start here</button>
+    <button class="sheet-item" data-go="accuracy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>My Accuracy</button>
+    <button class="sheet-item" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Settings</button>
+    <button class="sheet-item" data-go="exam">⏱ Timed Exam (Pro)</button>
+    <button class="sheet-item" data-go="anatomy">🌊 Waveform Anatomy (Pro)</button>
+    <button class="sheet-item" data-go="reference">📖 Reference Library (Pro)</button>
+    <button class="sheet-item" data-go="drill">🛠 Drill Builder (Pro)</button>
+    <button class="sheet-item" data-go="history">📜 Score History (Pro)</button>
+    <button class="sheet-item" data-go="pro">⭐ Capno Pro</button>
+    <button class="btn sheet-close" id="moreClose" type="button">Close</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= PRESETS =================
+   Each preset: parameter ranges for the generator + teaching text.
+   Values are general-education ranges signed off by the instructor (Jim). */
+var BEHAVIOURS = {
+  valLow:"Low (10–29 mmHg)", valNorm:"Normal (30–45 mmHg)", valHigh:"High (over 45 mmHg)", valAbsent:"Absent / near zero",
+  trendRise:"Sudden sustained rise", trendDecay:"Decaying breath-by-breath to zero", trendLost:"Abrupt loss to a flat zero line",
+  trendGradual:"Gradually climbing while the rate slows", trendVariable:"Peaks vary widely breath to breath",
+  trendImprove:"Low at first, then improving"
+};
+var PRESETS = {
+normal:{title:"Normal capnogram", short:"Square wave, EtCO₂ 35–45, rate 12–16.", rr:[12,16], peak:[35,42], baseline:0, upFrac:0.07, plateauFrac:0.50, downFrac:0.08, shape:"square", noise:0.25,
+ confuse:["curare","cardiogenic","hypovent"],
+ behaviour:BEHAVIOURS.valNorm,
+ look:"A clean, squarish wave that repeats identically: brisk upstroke, flat plateau, sharp drop back to a zero baseline, every breath the same height.",
+ why:"Air leaves the alveoli at a steady rate, so CO₂ rises fast (Phase II), levels off as alveolar gas empties (Phase III), and clears the moment inhalation starts (Phase 0). Ventilation and perfusion are matched well enough that end-tidal CO₂ sits in the normal range.",
+ means:"This is the reference shape. Every abnormal pattern in this library is a distortion of this wave — learn it cold, then learn which part changed."},
+hypervent:{title:"Hyperventilation", short:"Fast rate, low EtCO₂.", rr:[24,32], peak:[20,27], baseline:0, upFrac:0.07, plateauFrac:0.42, downFrac:0.08, shape:"square", noise:0.25,
+ confuse:["normal","cpr","leak"],
+ behaviour:BEHAVIOURS.valLow,
+ look:"The waves come thick and fast and each one is short — the shape is normal, but the peak is low and the rate is high.",
+ why:"Ventilation is washing CO₂ out faster than the body produces it, so the end-tidal value falls. The waveform keeps its square shape because the mechanics of each breath are fine — there are just too many of them.",
+ means:"Think rate problem, not airway problem: pain, anxiety, fever, compensation for metabolic acidosis, or a ventilator set too fast. The teaching point is matching the low number to the fast rate."},
+hypovent:{title:"Hypoventilation", short:"Slow rate, high EtCO₂.", rr:[6,9], peak:[48,58], baseline:0, upFrac:0.08, plateauFrac:0.55, downFrac:0.08, shape:"square", noise:0.25,
+ confuse:["normal","sedation","rebreath"],
+ behaviour:BEHAVIOURS.valHigh,
+ look:"Long, lazy waves with plenty of flat baseline between them, and a peak that climbs well above the normal range.",
+ why:"Too little minute ventilation means CO₂ is produced faster than it is cleared, so it accumulates and the end-tidal value rises. Each individual breath is mechanically normal — there just aren't enough of them.",
+ means:"The mirror image of hyperventilation: same shape, opposite numbers. Ask why ventilation is down — sedation, fatigue, weakness, or a ventilator set too slow."},
+sharkfin:{title:"Shark-fin / bronchospasm", short:"Sloping upstroke, no plateau — obstructed expiration.", rr:[18,26], peak:[36,44], baseline:0, upFrac:0.80, plateauFrac:0.80, downFrac:0.10, shape:"shark", noise:0.35,
+ confuse:["leak","normal","curare"],
+ behaviour:BEHAVIOURS.valNorm,
+ look:"No corners and no plateau: the wave climbs slowly and continuously, like a shark's fin, and drops off before it ever flattens out. The number can look deceptively normal.",
+ why:"Narrowed, obstructed airways empty slowly and unevenly. Alveolar gas trickles out over the whole expiration instead of arriving in one brisk column, so Phase II stretches out and Phase III never forms.",
+ means:"The classic obstructed-expiration pattern of bronchospasm (asthma/COPD). Read the shape, not just the number — a normal EtCO₂ with a shark fin is still a sick airway."},
+rosc:{title:"ROSC spike", short:"Sudden sustained EtCO₂ rise during CPR.", rr:[20,23], peak:[10,13], baseline:0, upFrac:0.07, plateauFrac:0.48, downFrac:0.08, shape:"square", noise:0.4, special:"rosc",
+ confuse:["cpr","hypervent","normal"],
+ behaviour:BEHAVIOURS.trendRise,
+ look:"During CPR the waves are small — EtCO₂ down around 10. Then, between one breath and the next, the peaks jump up and stay up at normal levels or above.",
+ why:"During arrest, EtCO₂ tracks blood flow more than ventilation: there is little cardiac output to deliver CO₂ to the lungs. When the heart starts ejecting again, CO₂-rich blood floods the lungs and the end-tidal value steps up suddenly and stays up.",
+ means:"A sudden sustained rise during CPR is often the earliest sign of return of spontaneous circulation — frequently visible before anyone can feel a pulse. Check for a pulse at the next scheduled pause."},
+displaced:{title:"Displaced / oesophageal tube", short:"A few breaths, then decaying to zero.", rr:[12,16], peak:[32,38], baseline:0, upFrac:0.07, plateauFrac:0.48, downFrac:0.08, shape:"square", noise:0.3, special:"displaced",
+ confuse:["disconnect","leak","normal"],
+ behaviour:BEHAVIOURS.trendDecay,
+ look:"It doesn't vanish instantly: you get a few recognisable waves that shrink breath by breath — smaller, smaller, gone — settling to a flat zero line.",
+ why:"A tube in the oesophagus (or displaced out of the trachea) can still deliver a little CO₂ from the stomach for the first few ventilations. That residual gas washes out quickly, so each successive wave is smaller until there is nothing left.",
+ means:"The decaying pattern is the tell — an instant flatline suggests disconnection, but a tube problem typically dies gradually over several breaths. Either way: a lost waveform in an intubated patient is an airway emergency until proven otherwise."},
+disconnect:{title:"Disconnected circuit / apnoea", short:"Normal trace, then an abrupt flat zero line.", rr:[12,16], peak:[35,42], baseline:0, upFrac:0.07, plateauFrac:0.50, downFrac:0.08, shape:"square", noise:0.25, special:"disconnect",
+ confuse:["displaced","normal","sedation"],
+ behaviour:BEHAVIOURS.trendLost,
+ look:"Perfectly normal waves — then nothing. One breath the trace is there, the next it is a ruler-straight line at zero and it stays there.",
+ why:"No gas is reaching the sensor at all. Either the circuit has come apart (disconnection), the sensor has failed/ been knocked off, or the patient has stopped breathing entirely (apnoea) — the capnograph alone cannot tell you which.",
+ means:"Abrupt loss means check the patient and the circuit immediately and systematically: patient first, then airway, then connections, then sensor. Never assume 'monitor error' until the patient is proven ventilating."},
+rebreath:{title:"Rebreathing", short:"Baseline never returns to zero; EtCO₂ climbs.", rr:[12,18], peak:[46,52], baseline:10, upFrac:0.07, plateauFrac:0.50, downFrac:0.08, shape:"square", noise:0.3,
+ confuse:["hypovent","normal","leak"],
+ behaviour:BEHAVIOURS.valHigh,
+ look:"The whole wave is lifted off the floor: the baseline sits well above zero between breaths, as if the trace is floating, and the peaks ride high.",
+ why:"Exhaled CO₂ is being inhaled again instead of being cleared — exhausted absorber, incompetent valves, or inadequate fresh gas flow. Inspired CO₂ is no longer zero, so the baseline rises and end-tidal values climb with it.",
+ means:"The elevated baseline is the signature. Hypoventilation raises the peak but keeps a zero baseline; a raised baseline specifically points at rebreathing in the circuit."},
+curare:{title:"Curare cleft", short:"A dip carved out of the plateau.", rr:[12,16], peak:[35,42], baseline:0, upFrac:0.07, plateauFrac:0.55, downFrac:0.08, shape:"square", noise:0.25, special:"curare",
+ confuse:["cardiogenic","normal","leak"],
+ behaviour:BEHAVIOURS.valNorm,
+ look:"A normal wave with a bite taken out of it: partway along the plateau the trace dips down briefly, then recovers to the plateau before the breath ends.",
+ why:"The patient makes a small spontaneous inspiratory effort against the ventilator as neuromuscular blockade wears off. That effort pulls a little fresh gas in mid-expiration, momentarily diluting the CO₂ at the sensor — a cleft in Phase III.",
+ means:"Named for curare, the original muscle relaxant. A curare cleft says spontaneous respiratory effort is returning in a paralysed, ventilated patient — information the team needs."},
+cardiogenic:{title:"Cardiogenic oscillations", short:"Small ripples riding the plateau, at heart rate.", rr:[12,16], peak:[35,42], baseline:0, upFrac:0.07, plateauFrac:0.58, downFrac:0.08, shape:"square", noise:0.2, special:"cardiogenic",
+ confuse:["curare","leak","normal"],
+ behaviour:BEHAVIOURS.valNorm,
+ look:"The plateau isn't smooth — it wobbles with small, regular ripples, like a tiny washboard, and the ripples keep time with the heartbeat rather than the breathing.",
+ why:"Each heartbeat physically jostles the lungs and heart against the airways, squeezing out small puffs of gas. Those tiny expiratory puffs register at the sensor as oscillations on the plateau, most visible at low respiratory rates and flows.",
+ means:"Usually a benign artefact of a beating heart near the lungs — but you must be able to tell it from a curare cleft (one dip, patient's own effort) and from a genuinely ragged, leaking trace."},
+leak:{title:"Leaking cuff / partial obstruction", short:"Ragged plateau, peaks vary breath to breath.", rr:[14,20], peak:[30,40], baseline:0, upFrac:0.09, plateauFrac:0.50, downFrac:0.09, shape:"square", noise:2.4, special:"leak",
+ confuse:["sharkfin","cardiogenic","curare"],
+ behaviour:BEHAVIOURS.trendVariable,
+ look:"No two breaths match: peak heights wander up and down, the plateau is ragged and untidy, and the whole trace looks scruffy compared with the clean normal wave.",
+ why:"Gas escapes around an under-inflated or damaged cuff (or squeezes past a partial obstruction), so the volume and CO₂ reaching the sensor changes from breath to breath. The sample the sensor sees is inconsistent — so the trace is inconsistent.",
+ means:"Variability is the diagnosis here. A leak pattern in an intubated patient points at cuff volume/position or a partial obstruction — check the airway and cuff rather than trusting any single number."},
+cpr:{title:"CPR quality", short:"EtCO₂ as a perfusion gauge: low, then improving.", rr:[9,11], peak:[9,12], baseline:0, upFrac:0.08, plateauFrac:0.48, downFrac:0.08, shape:"square", noise:0.4, special:"cpr",
+ confuse:["rosc","hypervent","hypovent"],
+ behaviour:BEHAVIOURS.trendImprove,
+ look:"Small waves at a ventilation rate of about 10 a minute, starting down near 10 mmHg — then, as compressions improve, the peaks climb steadily into the 20s.",
+ why:"With ventilation held constant during CPR, EtCO₂ becomes a flow meter: it reflects how much blood compressions are moving. Poor compressions deliver little CO₂ to the lungs (low values); better depth and rate with full recoil deliver more (rising values).",
+ means:"Use the number as feedback, not trivia: persistently very low EtCO₂ during CPR says perfusion is poor — optimise compression quality. A sudden jump to normal range is a different pattern (see ROSC spike)."},
+sedation:{title:"Sedation drift", short:"Rate gradually slows, EtCO₂ gradually climbs.", rr:[12,14], peak:[38,42], baseline:0, upFrac:0.08, plateauFrac:0.52, downFrac:0.08, shape:"square", noise:0.3, special:"sedation",
+ confuse:["hypovent","disconnect","normal"],
+ behaviour:BEHAVIOURS.trendGradual,
+ look:"Nothing dramatic happens — that's the trap. Over half a minute the gaps between waves stretch wider and the peaks creep higher, breath by breath, toward apnoea.",
+ why:"Deepening sedation blunts the drive to breathe. Minute ventilation falls off gradually, so CO₂ accumulates gradually. Because each single breath still looks fairly normal, the deterioration hides in the trend, not in any one wave.",
+ means:"This is exactly what capnography monitoring during procedural sedation is for: the waveform shows hypoventilation developing minutes before oxygen saturation falls. Watch trends, not snapshots."}
+};
+var PRESET_KEYS = Object.keys(PRESETS);
+
+/* ================= SCENARIO VIGNETTES =================
+   Actions are educational generalities only — no doses, no individual treatment. */
+var VIGNETTES = [
+{id:"sc-asthma", presetKey:"sharkfin", stem:"Dispatch: 34-year-old with known asthma, severe work of breathing, being ventilated en route. The capnogram has lost its square shape.",
+ actions:["Recognise obstructed expiration (a bronchospasm pattern) and manage per local bronchospasm protocol, reassessing the waveform","Assume the tube is displaced and remove it immediately","Ventilate much faster to blow the CO₂ number down","Ignore it — capnography is unreliable in asthma"], correctAction:0,
+ debrief:"The sloping upstroke with no plateau is obstructed expiration: airways empty slowly and unevenly. The peak number can look normal while the airway is in serious trouble — treat the pattern and the patient per protocol, not the digit."},
+{id:"sc-arrest", presetKey:"rosc", stem:"CPR has been running for about six minutes with good compressions. The EtCO₂ has sat near 10 — and has just jumped and stayed high.",
+ actions:["Finish the current compression cycle and check for a pulse at the next scheduled pause","Stop compressions immediately for a full 30-second pulse check","Assume a sensor fault and change the capnography sensor first","Ventilate faster to bring the number back down"], correctAction:0,
+ debrief:"A sudden, sustained EtCO₂ rise during CPR reflects restored cardiac output delivering CO₂ to the lungs — often the first sign of ROSC, visible before a pulse can be felt. Confirm at the next scheduled pulse check rather than interrupting compressions."},
+{id:"sc-move", presetKey:"displaced", stem:"An intubated patient is moved from the bed to a stretcher. Over the next several breaths the waveform gets smaller and smaller, then disappears.",
+ actions:["Suspect tube displacement — reassess tube position and ventilation immediately per local protocol","Chart it as rebreathing and continue the transfer","Give it five minutes — the trace often comes back on its own","Increase the ventilation rate to restore the waveform"], correctAction:0,
+ debrief:"Gradual decay over a few breaths is the displaced/oesophageal tube signature: a small washout of residual CO₂, then nothing. An abrupt flatline suggests disconnection instead. Either way, a dying waveform in a tubed patient is an airway emergency until proven otherwise."},
+{id:"sc-flat", presetKey:"disconnect", stem:"Mid-transfer, a ventilated patient's trace goes from completely normal to a flat zero line between one breath and the next. No chest rise is visible.",
+ actions:["Check the patient first, then the airway and every circuit connection, working systematically","Assume monitor error and silence the alarm while you finish the transfer","Document 'capnography failure' and continue ventilating blind","Wait for the next scheduled observations round"], correctAction:0,
+ debrief:"An abrupt, total loss after normal waves means no gas is reaching the sensor: disconnection, sensor displacement, or true apnoea. The capnograph can't distinguish them — hands on the patient and the circuit can, immediately."},
+{id:"sc-circle", presetKey:"rebreath", stem:"A patient is being ventilated with a circle system. The baseline of the trace no longer returns to zero and the EtCO₂ is creeping upward.",
+ actions:["Suspect rebreathing — check the circuit, valves and absorber per equipment guidance","Diagnose hypoventilation and simply ventilate faster","Recalibrate the monitor — a raised baseline is always an artefact","Ignore it while the peak value is acceptable"], correctAction:0,
+ debrief:"A baseline lifted off zero means inspired gas contains CO₂ — rebreathing. Hypoventilation raises the peaks but keeps a zero baseline; the floating baseline is what fingers the circuit (absorber, valves, fresh gas flow)."},
+{id:"sc-sedation", presetKey:"sedation", stem:"You are monitoring a patient during procedural sedation. Over about ten minutes the respiratory rate on the trace has drifted down and the EtCO₂ has drifted up. Saturations still look fine.",
+ actions:["Recognise progressive hypoventilation early — support ventilation and escalate per local protocol","Wait for apnoea before intervening — the trend is not yet a problem","Document the trend and recheck in fifteen minutes","Increase the oxygen flow and take no other action"], correctAction:0,
+ debrief:"This is the entire point of capnography in sedation: it reveals hypoventilation minutes before desaturation, because oxygenation lags ventilation. The danger is in the trend — each individual breath looked almost normal."},
+{id:"sc-quality", presetKey:"cpr", stem:"Cardiac arrest, ventilations constant at about 10 a minute. The EtCO₂ is reading around 10 mmHg and the team asks what the waveform is telling them.",
+ actions:["Use EtCO₂ as a perfusion gauge — optimise compression depth, rate and recoil, and watch the value respond","Stop looking at the waveform — it is meaningless during CPR","Hyperventilate to push the EtCO₂ value up","Change the sensor — arrest values are always sensor error"], correctAction:0,
+ debrief:"With ventilation held steady, EtCO₂ during CPR tracks the blood flow your compressions generate. Persistently low values say perfusion is poor and compression quality needs work; a sudden jump to normal range would instead suggest ROSC."},
+{id:"sc-cleft", presetKey:"curare", stem:"A ventilated, previously paralysed patient is being transferred. A small dip has appeared partway along the plateau of each wave.",
+ actions:["Recognise a curare cleft — spontaneous respiratory effort is returning; inform the team looking after the patient","Treat it as bronchospasm — the dip is a small shark fin","Assume a leaking cuff and add air to the cuff until the dip disappears","Ignore it — plateau artefacts are never significant"], correctAction:0,
+ debrief:"A single dip in Phase III is the patient's own inspiratory effort diluting the sample as neuromuscular blockade wears off. It is information for the team (blockade is fading), not an airway obstruction pattern — compare the smooth, single cleft with the ragged leak trace and the heart-rate ripples of cardiogenic oscillations."}
+];
+
+/* ================= WAVEFORM ENGINE =================
+   Parametric: a generation = preset + seed. Breath table is built lazily;
+   each breath has {start, dur, peak, baseline}. valueAt(gen,t) is pure. */
+function mulberry(seed){ var a = seed>>>0; return function(){ a|=0; a=(a+0x6D2B79F5)|0; var t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function hashRand(seed, n){ var x = Math.sin(seed*127.1 + n*311.7)*43758.5453; return x - Math.floor(x); }
+function pick(rng, range){ return range[0] + rng()*(range[1]-range[0]); }
+
+function makeGeneration(key, seed){
+  var p = PRESETS[key]; if(!p) throw new Error("unknown preset "+key);
+  if(seed === undefined || seed === null) seed = (Math.random()*1e9)|0;
+  var rng = mulberry(seed);
+  var gen = { key:key, preset:p, seed:seed,
+    rrBase: pick(rng, p.rr), peakBase: pick(rng, p.peak), baselineBase: p.baseline ? pick(rng,[p.baseline-1,p.baseline+1]) : 0,
+    noiseAmp: p.noise, breaths: [], _t: 0 };
+  gen.breaths.push(breathParams(gen, 0, 0));
+  return gen;
+}
+function breathParams(gen, idx, start){
+  var p = gen.preset, r = hashRand(gen.seed, idx+1);
+  var dur = 60/(gen.rrBase*(1+(r-0.5)*0.06));
+  var peak = gen.peakBase*(1+(r-0.5)*0.04);
+  var sp = p.special;
+  if(sp === "rosc"){
+    if(start < 9){ dur = 60/(21 + r*2); peak = gen.peakBase*(1+(r-0.5)*0.15); }
+    else { dur = 60/(12.5 + r*1.5); peak = 36 + r*4; }
+  } else if(sp === "cpr"){
+    dur = 60/(gen.rrBase*(1+(r-0.5)*0.05));
+    if(start < 10) peak = gen.peakBase*(1+(r-0.5)*0.15);
+    else peak = 20 + r*5;
+  } else if(sp === "displaced"){
+    var decay = [0.97, 0.76, 0.52, 0.28, 0.12];
+    peak = idx < decay.length ? gen.peakBase*decay[idx] : 0;
+  } else if(sp === "disconnect"){
+    if(start >= 8) peak = 0;
+  } else if(sp === "leak"){
+    peak = gen.peakBase*(1 + (r-0.5)*0.56); /* ±28% breath-to-breath */
+  } else if(sp === "sedation"){
+    var f = Math.min(1, start/40);
+    dur = (60/gen.rrBase)*(1 + 0.6*f);
+    peak = gen.peakBase + 15*f + (r-0.5)*1.5;
+  }
+  return { start:start, dur:dur, peak:peak, baseline:gen.baselineBase };
+}
+function extendBreaths(gen, untilT){
+  var last = gen.breaths[gen.breaths.length-1];
+  var guard = 0;
+  while(last.start + last.dur <= untilT && guard < 5000){
+    var nb = breathParams(gen, gen.breaths.length, last.start + last.dur);
+    gen.breaths.push(nb); last = nb; guard++;
+  }
+}
+function findBreath(gen, t){
+  var bs = gen.breaths;
+  for(var i=bs.length-1; i>=0; i--){ if(t >= bs[i].start) return bs[i]; }
+  return bs[0];
+}
+function lastCompletedBreath(gen, t){
+  extendBreaths(gen, t);
+  var bs = gen.breaths, out = null;
+  for(var i=0;i<bs.length;i++){ if(bs[i].start + bs[i].dur <= t) out = bs[i]; else break; }
+  return out;
+}
+function displayNumbers(gen, t){
+  var b = lastCompletedBreath(gen, t);
+  if(!b) return { etco2:null, rr:null };
+  return { etco2: Math.round(b.peak), rr: Math.round(60/b.dur) };
+}
+function noiseAt(gen, t){
+  if(!gen.noiseAmp) return 0;
+  return gen.noiseAmp * (0.6*Math.sin(t*12.99 + gen.seed%97) + 0.4*Math.sin(t*31.7 + (gen.seed%57)*1.7));
+}
+function valueAt(gen, t){
+  if(t < 0) return 0;
+  extendBreaths(gen, t + 0.01);
+  var b = findBreath(gen, t);
+  var p = gen.preset, base = b.baseline, peak = b.peak;
+  if(peak <= base + 0.01) return base + noiseAt(gen,t)*0.1;
+  var tau = (t - b.start)/b.dur;
+  var v;
+  if(p.shape === "shark"){
+    var downStart = 0.80, downEnd = 0.90;
+    if(tau < downStart){ var pr = tau/downStart; v = base + (peak-base)*Math.pow(pr, 1.8); }
+    else if(tau < downEnd){ var dp = (tau-downStart)/(downEnd-downStart); v = peak - (peak-base)*Math.pow(dp, 0.8); }
+    else v = base;
+  } else {
+    var up = p.upFrac, plat = p.plateauFrac, down = plat + p.downFrac;
+    if(tau < up){ var u = tau/up; v = base + (peak-base)*Math.pow(u, 0.65); }
+    else if(tau < plat){
+      var pf = (tau-up)/Math.max(0.01,(plat-up));
+      v = peak*(0.975 + 0.025*pf) + base*0.0;
+      if(p.special === "curare"){
+        var mid = (up+plat)/2;
+        v -= peak*0.38*Math.exp(-Math.pow(tau-mid,2)/(2*Math.pow(0.030,2)));
+      }
+      if(p.special === "cardiogenic"){ v += 2.2*Math.sin(2*Math.PI*1.3*t + gen.seed%6); }
+      if(p.special === "leak"){ v += noiseAt(gen, t)*1.2; }
+    }
+    else if(tau < down){ var d = (tau-plat)/p.downFrac; v = peak - (peak-base)*Math.pow(d, 0.8); if(p.special==="cardiogenic") v += 1.2*Math.sin(2*Math.PI*1.3*t + gen.seed%6); }
+    else v = base;
+  }
+  if(p.special === "cpr"){ v += 1.3*Math.sin(2*Math.PI*1.8*t) * (0.3 + 0.7*Math.max(0,(v-base))/(peak-base||1)); }
+  v += noiseAt(gen, t) * (p.special === "leak" ? 0.5 : 0.22);
+  return Math.max(0, v);
+}
+function sampleTrace(gen, duration, dt){
+  dt = dt || 0.05; var out = [];
+  for(var t=0; t<=duration; t+=dt) out.push({ t:t, v:valueAt(gen, t) });
+  return out;
+}
+function breathPeaks(gen, fromT, toT){
+  extendBreaths(gen, toT);
+  return gen.breaths.filter(function(b){ return b.start >= fromT && b.start < toT; }).map(function(b){ return b.peak; });
+}
+window.CapnoEngine = { PRESETS:PRESETS, VIGNETTES:VIGNETTES, BEHAVIOURS:BEHAVIOURS, makeGeneration:makeGeneration, valueAt:valueAt, sampleTrace:sampleTrace, breathPeaks:breathPeaks, displayNumbers:displayNumbers, extendBreaths:extendBreaths };
+
+/* ================= STATE / PERSISTENCE ================= */
+var LS_KEY = "capnoTrainer.v1";
+var store = { attempts: [], days: [] };
+try { var raw = localStorage.getItem(LS_KEY); if(raw){ var parsed = JSON.parse(raw); if(parsed && parsed.attempts) store = parsed; } } catch(e){}
+function saveStore(){ try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch(e){} }
+function todayStr(d){ d = d || new Date(); var m = d.getMonth()+1, day = d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day; }
+function recordDay(){ var s = todayStr(); if(store.days.indexOf(s) < 0){ store.days.push(s); store.days.sort(); } }
+function recordAttempt(mode, presetKey, correct, extra){
+  var a = { at: new Date().toISOString(), mode: mode, presetKey: presetKey, correct: !!correct };
+  if(extra) for(var k in extra) a[k] = extra[k];
+  store.attempts.push(a); recordDay(); saveStore(); refreshChrome();
+}
+function computeStreak(){
+  if(!store.days.length) return 0;
+  var days = {}; store.days.forEach(function(s){ days[s] = true; });
+  var d = new Date(); if(!days[todayStr(d)]) d.setDate(d.getDate()-1);
+  var n = 0; while(days[todayStr(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function presetStats(key){
+  var seen = 0, corr = 0;
+  store.attempts.forEach(function(a){ if(a.presetKey === key){ seen++; if(a.correct) corr++; } });
+  return { seen:seen, correct:corr, acc: seen ? Math.round(100*corr/seen) : null };
+}
+
+/* ================= NAVIGATION ================= */
+var currentView = "home";
+function showView(name){
+  currentView = name;
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("on"); });
+  var el = document.getElementById("view-"+name); if(el) el.classList.add("on");
+  document.querySelectorAll("nav.bottom button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-go") === name); });
+  ["learnPlayer","quizPlayer","scenPlayer"].forEach(function(k){ if(window[k]) window[k].stop(); });
+  if(name === "player" && window.learnPlayer) learnPlayer.start();
+  if(name === "quiz" && window.quizPlayer) quizPlayer.start();
+  if(name === "scenrun" && window.scenPlayer) scenPlayer.start();
+  if(name === "accuracy") renderAccuracy();
+  if(name === "home") renderHome();
+  if(name === "learn") renderLearnList();
+  if(name === "scenarios") renderScenList();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var go = b.getAttribute("data-go");
+    if(go === "quiz" && b.id !== "quizNext") startQuiz(null, 10);
+    showView(go);
+  });
+});
+function refreshChrome(){
+  document.getElementById("streakPill").textContent = computeStreak();
+}
+function renderHome(){
+  var n = store.attempts.length;
+  var el = document.getElementById("homeStats");
+  if(!n){ el.textContent = "No attempts yet — your stats build as you train."; return; }
+  var corr = store.attempts.filter(function(a){ return a.correct; }).length;
+  el.textContent = n + " pattern attempts · " + Math.round(100*corr/n) + "% correct · " + computeStreak() + "-day streak.";
+}
+
+/* ================= WAVE PLAYER (canvas renderer) ================= */
+function WavePlayer(canvasId, etId, rrId, opts){
+  opts = opts || {};
+  this.canvas = document.getElementById(canvasId);
+  this.etEl = etId ? document.getElementById(etId) : null;
+  this.rrEl = rrId ? document.getElementById(rrId) : null;
+  this.gen = null; this.vTime = 0; this.playing = false; this.raf = null; this.lastTs = null;
+  this.windowSec = opts.windowSec || 10; this.annotate = !!opts.annotate; this.hideNumbers = false; this._lastNum = 0;
+}
+WavePlayer.prototype.setGeneration = function(gen){ this.gen = gen; this.vTime = 0; this.lastTs = null; this._lastNum = -1; this.draw(); };
+WavePlayer.prototype.start = function(){ if(this.playing) return; this.playing = true; this.lastTs = null; var self = this; var step = function(ts){ if(!self.playing) return; if(self.lastTs !== null){ self.vTime += Math.min(0.1, (ts-self.lastTs)/1000); } self.lastTs = ts; self.draw(); self.raf = requestAnimationFrame(step); }; this.raf = requestAnimationFrame(step); };
+WavePlayer.prototype.stop = function(){ this.playing = false; if(this.raf) cancelAnimationFrame(this.raf); this.raf = null; };
+WavePlayer.prototype.togglePause = function(){ if(this.playing){ this.stop(); return false; } this.start(); return true; };
+WavePlayer.prototype.draw = function(){
+  var c = this.canvas; if(!c) return;
+  var ctx = null; try { ctx = c.getContext && c.getContext("2d"); } catch(e){}
+  if(this.gen && this.etEl && this.rrEl && this.vTime - this._lastNum > 0.2){
+    this._lastNum = this.vTime;
+    var nums = displayNumbers(this.gen, this.vTime);
+    if(this.hideNumbers){ this.etEl.textContent = "••"; this.rrEl.textContent = "••"; }
+    else { this.etEl.textContent = nums.etco2 === null ? "--" : nums.etco2; this.rrEl.textContent = nums.rr === null ? "--" : nums.rr; }
+  }
+  if(!ctx) return;
+  var W = c.width, H = c.height, maxV = 65;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle = "rgba(80,110,170,0.25)"; ctx.lineWidth = 1; ctx.beginPath();
+  for(var g=10; g<maxV; g+=10){ var gy = H - (g/maxV)*(H-18) - 4; ctx.moveTo(0,gy); ctx.lineTo(W,gy); }
+  ctx.stroke();
+  ctx.fillStyle = "rgba(147,165,200,0.9)"; ctx.font = "10px sans-serif";
+  ctx.fillText("60", 4, 14); ctx.fillText("mmHg", 4, H-6);
+  if(!this.gen) return;
+  var win = this.windowSec, t1 = this.vTime, t0 = t1 - win;
+  ctx.strokeStyle = "#ffd84d"; ctx.lineWidth = 2; ctx.beginPath();
+  var started = false;
+  for(var x=0; x<=W; x+=2){
+    var t = t0 + (x/W)*win;
+    if(t < 0) continue;
+    var v = valueAt(this.gen, t);
+    var y = H - (Math.min(v,maxV)/maxV)*(H-18) - 4;
+    if(!started){ ctx.moveTo(x,y); started = true; } else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  if(this.annotate) this.drawPhases(ctx, W, H, t0, t1, maxV);
+};
+WavePlayer.prototype.drawPhases = function(ctx, W, H, t0, t1, maxV){
+  var gen = this.gen; extendBreaths(gen, t1);
+  var bs = gen.breaths;
+  for(var i=bs.length-1; i>=0; i--){
+    var b = bs[i];
+    if(b.start + b.dur <= t1 && b.start >= t0 && b.peak > 3){
+      var p = gen.preset, x = function(t){ return ((t - t0)/(t1 - t0))*W; };
+      var segs = [ ["I", b.start, b.start], ["II", b.start, b.start + b.dur*p.upFrac], ["III", b.start + b.dur*p.upFrac, b.start + b.dur*(p.shape==="shark"?0.80:p.plateauFrac)], ["0", b.start + b.dur*(p.shape==="shark"?0.80:p.plateauFrac), b.start + b.dur] ];
+      ctx.font = "bold 11px sans-serif";
+      for(var s=1; s<segs.length; s++){
+        var mid = (x(segs[s][1]) + x(segs[s][2]))/2;
+        if(segs[s][2] - segs[s][1] > 0.25) { ctx.fillStyle = "rgba(45,212,191,0.95)"; ctx.fillText(segs[s][0], mid-4, H-8); }
+      }
+      break;
+    }
+  }
+};
+
+/* ================= LEARN ================= */
+var learnPlayer, quizPlayer, scenPlayer;
+var currentLearnKey = "normal";
+function renderLearnList(){
+  var wrap = document.getElementById("learnList"); wrap.innerHTML = "";
+  PRESET_KEYS.forEach(function(key){
+    var p = PRESETS[key]; var st = presetStats(key);
+    var card = document.createElement("div"); card.className = "card";
+    var acc = st.seen ? " · your accuracy " + st.acc + "% (" + st.correct + "/" + st.seen + ")" : "";
+    card.innerHTML = "<h3 style='margin-top:0'>" + p.title + "</h3><p class='mut small'>" + p.short + acc + "</p>";
+    var btn = document.createElement("button"); btn.className = "primary"; btn.textContent = "Open waveform";
+    btn.addEventListener("click", function(){ openLearn(key); });
+    card.appendChild(btn); wrap.appendChild(card);
+  });
+}
+function openLearn(key){
+  currentLearnKey = key;
+  var p = PRESETS[key];
+  document.getElementById("playerTitle").textContent = p.title;
+  document.getElementById("learnLook").textContent = p.look;
+  document.getElementById("learnWhy").textContent = p.why;
+  document.getElementById("learnMeans").textContent = p.means;
+  document.getElementById("phaseLegend").style.display = (p.shape === "shark") ? "none" : "flex";
+  learnPlayer.setGeneration(makeGeneration(key));
+  showView("player");
+}
+
+/* ================= QUIZ ================= */
+var quiz = null;
+function shuffle(arr, rng){ var a = arr.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor((rng?rng():Math.random())*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function startQuiz(fixedKey, count){
+  var keys;
+  if(fixedKey){ keys = []; for(var i=0;i<count;i++) keys.push(fixedKey); }
+  else keys = shuffle(PRESET_KEYS).slice(0, count);
+  quiz = { keys:keys, idx:0, patternScore:0, valueScore:0, missed:[], mode: fixedKey ? "mini" : "quiz", pendingPattern:null, gen:null };
+  loadQuizQuestion();
+}
+function behaviourOptions(correct){
+  var vals = Object.keys(BEHAVIOURS).map(function(k){ return BEHAVIOURS[k]; });
+  var isValue = correct.indexOf("mmHg") >= 0 || correct === BEHAVIOURS.valAbsent;
+  var pool = vals.filter(function(v){ if(v === correct) return false; var vIsVal = v.indexOf("mmHg") >= 0 || v === BEHAVIOURS.valAbsent; return isValue ? vIsVal : !vIsVal; });
+  return shuffle([correct].concat(shuffle(pool).slice(0,3)));
+}
+function loadQuizQuestion(){
+  var key = quiz.keys[quiz.idx], p = PRESETS[key];
+  quiz.gen = makeGeneration(key); quiz.pendingPattern = null; quiz.pendingValue = null;
+  quizPlayer.annotate = false;
+  quizPlayer.setGeneration(quiz.gen);
+  document.getElementById("quizProg").textContent = "Question " + (quiz.idx+1) + " of " + quiz.keys.length + (quiz.mode === "mini" ? " · " + p.title + " drill" : "");
+  document.getElementById("valueBox").style.display = "none";
+  var fb = document.getElementById("quizFeedback"); fb.className = "feedback"; fb.innerHTML = "";
+  document.getElementById("quizNext").style.display = "none";
+  var box = document.getElementById("quizOptions"); box.innerHTML = "";
+  var opts = shuffle([key].concat(p.confuse.slice(0,3)));
+  opts.forEach(function(k){
+    var b = document.createElement("button"); b.textContent = PRESETS[k].title; b.setAttribute("data-key", k);
+    b.addEventListener("click", function(){ answerPattern(k, b); });
+    box.appendChild(b);
+  });
+}
+function markOptions(container, correctKey, chosenKey, attr){
+  container.querySelectorAll("button").forEach(function(b){
+    b.disabled = true;
+    var v = b.getAttribute(attr);
+    if(v === correctKey) b.classList.add("correct");
+    else if(v === chosenKey) b.classList.add("wrong");
+  });
+}
+function answerPattern(chosen, btn){
+  if(quiz.pendingPattern !== null) return;
+  var key = quiz.keys[quiz.idx];
+  quiz.pendingPattern = (chosen === key);
+  markOptions(document.getElementById("quizOptions"), key, chosen, "data-key");
+  var p = PRESETS[key];
+  var isValueQ = p.behaviour.indexOf("mmHg") >= 0 || p.behaviour === BEHAVIOURS.valAbsent;
+  document.getElementById("valueQText").textContent = isValueQ ? "What EtCO₂ range does the peak fall in?" : "What does the trace do over time?";
+  var vb = document.getElementById("valueBox"); vb.style.display = "block";
+  var box = document.getElementById("valueOptions"); box.innerHTML = "";
+  behaviourOptions(p.behaviour).forEach(function(v){
+    var b = document.createElement("button"); b.textContent = v; b.setAttribute("data-val", v);
+    b.addEventListener("click", function(){ answerValue(v, b); });
+    box.appendChild(b);
+  });
+}
+function answerValue(chosen, btn){
+  if(quiz.pendingValue !== null && quiz.pendingValue !== undefined) return;
+  var key = quiz.keys[quiz.idx], p = PRESETS[key];
+  quiz.pendingValue = (chosen === p.behaviour);
+  markOptions(document.getElementById("valueOptions"), p.behaviour, chosen, "data-val");
+  if(quiz.pendingPattern){ quiz.patternScore++; } else if(quiz.missed.indexOf(key) < 0){ quiz.missed.push(key); }
+  if(quiz.pendingValue) quiz.valueScore++;
+  recordAttempt(quiz.mode, key, quiz.pendingPattern, { valueCorrect: quiz.pendingValue });
+  quizPlayer.annotate = true; quizPlayer.draw();
+  var fb = document.getElementById("quizFeedback");
+  fb.className = "feedback show " + (quiz.pendingPattern ? "good" : "bad");
+  fb.innerHTML = "<b>" + (quiz.pendingPattern ? "Correct — " : "Not quite — ") + p.title + ".</b> " + (quiz.pendingValue ? "And the value/trend call was right. " : "The behaviour call: <b>" + p.behaviour + "</b>. ") + p.look + " " + p.means;
+  var nx = document.getElementById("quizNext");
+  nx.textContent = (quiz.idx === quiz.keys.length-1) ? "See results →" : "Next question →";
+  nx.style.display = "block";
+}
+document.getElementById("quizNext").addEventListener("click", function(){
+  quiz.idx++;
+  if(quiz.idx >= quiz.keys.length){ showResults(); } else { loadQuizQuestion(); quizPlayer.start(); }
+});
+function showResults(){
+  document.getElementById("resultsScore").textContent = quiz.patternScore + " / " + quiz.keys.length;
+  document.getElementById("resultsLine").textContent = quiz.patternScore === quiz.keys.length ? "Perfect set. Your eye is calibrated." : quiz.patternScore >= quiz.keys.length*0.7 ? "Strong set — a couple of patterns still bite." : "Good reps. The misses below are exactly what Learn mode is for.";
+  document.getElementById("resultsDetail").textContent = "Value/trend calls: " + quiz.valueScore + " / " + quiz.keys.length + " correct.";
+  var wrap = document.getElementById("resultsMissed"); wrap.innerHTML = "";
+  if(!quiz.missed.length){ wrap.innerHTML = "<p class='mut'>Nothing missed. Clean set.</p>"; }
+  quiz.missed.forEach(function(key){
+    var row = document.createElement("div"); row.style.margin = "6px 0";
+    var b = document.createElement("button"); b.textContent = "Review: " + PRESETS[key].title;
+    b.addEventListener("click", function(){ openLearn(key); });
+    row.appendChild(b); wrap.appendChild(row);
+  });
+  showView("results");
+}
+
+/* ================= SCENARIOS ================= */
+var scen = null;
+function renderScenList(){
+  var wrap = document.getElementById("scenList"); wrap.innerHTML = "";
+  VIGNETTES.forEach(function(v){
+    var st = presetStats(v.presetKey);
+    var card = document.createElement("div"); card.className = "card";
+    card.innerHTML = "<p>" + v.stem + "</p><p class='mut small' style='margin-top:6px'>Pattern: " + PRESETS[v.presetKey].title + (st.seen ? " · your accuracy " + st.acc + "%" : "") + "</p>";
+    var btn = document.createElement("button"); btn.className = "primary"; btn.textContent = "Run scenario"; btn.style.marginTop = "8px";
+    btn.addEventListener("click", function(){ openScenario(v); });
+    card.appendChild(btn); wrap.appendChild(card);
+  });
+}
+function openScenario(v){
+  scen = { v:v, pendingPattern:null, pendingAction:null };
+  document.getElementById("scenStem").textContent = v.stem;
+  scenPlayer.setGeneration(makeGeneration(v.presetKey));
+  var fb = document.getElementById("scenDebrief"); fb.className = "feedback"; fb.innerHTML = "";
+  document.getElementById("scenActionBox").style.display = "none";
+  document.getElementById("scenDone").style.display = "none";
+  var p = PRESETS[v.presetKey];
+  var box = document.getElementById("scenPatternOpts"); box.innerHTML = "";
+  shuffle([v.presetKey].concat(p.confuse.slice(0,3))).forEach(function(k){
+    var b = document.createElement("button"); b.textContent = PRESETS[k].title; b.setAttribute("data-key", k);
+    b.addEventListener("click", function(){
+      if(scen.pendingPattern !== null) return;
+      scen.pendingPattern = (k === v.presetKey);
+      markOptions(box, v.presetKey, k, "data-key");
+      var ab = document.getElementById("scenActionBox"); ab.style.display = "block";
+      var abox = document.getElementById("scenActionOpts"); abox.innerHTML = "";
+      var order = shuffle(v.actions.map(function(_, i){ return i; }));
+      order.forEach(function(ai){
+        var ab2 = document.createElement("button"); ab2.textContent = v.actions[ai]; ab2.setAttribute("data-ai", ai);
+        ab2.addEventListener("click", function(){
+          if(scen.pendingAction !== null) return;
+          scen.pendingAction = (ai === v.correctAction);
+          markOptions(abox, String(v.correctAction), String(ai), "data-ai");
+          recordAttempt("scenario", v.presetKey, scen.pendingPattern, { actionCorrect: scen.pendingAction });
+          var d = document.getElementById("scenDebrief");
+          d.className = "feedback show " + ((scen.pendingPattern && scen.pendingAction) ? "good" : "bad");
+          d.innerHTML = "<b>Debrief — " + PRESETS[v.presetKey].title + ".</b> Pattern: " + (scen.pendingPattern ? "correct" : "missed") + " · Action: " + (scen.pendingAction ? "correct" : "missed") + ".<br>" + v.debrief;
+          document.getElementById("scenDone").style.display = "block";
+        });
+        abox.appendChild(ab2);
+      });
+    });
+    box.appendChild(b);
+  });
+  showView("scenrun");
+}
+document.getElementById("scenDone").addEventListener("click", function(){ showView("scenarios"); });
+
+/* ================= ACCURACY ================= */
+function renderAccuracy(){
+  var tb = document.getElementById("accBody"); tb.innerHTML = "";
+  var totSeen = 0, totCorr = 0, weakest = null;
+  PRESET_KEYS.forEach(function(key){
+    var st = presetStats(key); totSeen += st.seen; totCorr += st.correct;
+    if(st.seen >= 2 && (weakest === null || st.acc < weakest.acc)) weakest = { key:key, acc:st.acc };
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + PRESETS[key].title + "</td><td>" + st.seen + "</td><td>" + st.correct + "</td><td>" + (st.acc === null ? "—" : st.acc + "%") + "</td>";
+    tb.appendChild(tr);
+  });
+  var s = document.getElementById("accSummary");
+  if(!totSeen){ s.textContent = "No attempts yet. Run a Quick 10 to start your map."; return; }
+  s.innerHTML = "Overall: <b>" + Math.round(100*totCorr/totSeen) + "%</b> across " + totSeen + " attempts · Streak: <b>" + computeStreak() + "</b> day(s)." + (weakest ? "<br>Weakest pattern: <span class='weak'>" + PRESETS[weakest.key].title + " (" + weakest.acc + "%)</span> — drill it in Learn mode." : "");
+}
+
+/* ================= CONTROLS / INIT ================= */
+function wirePause(btnId, player){
+  var b = document.getElementById(btnId);
+  b.addEventListener("click", function(){ var playing = player.togglePause(); b.textContent = playing ? "⏸ Freeze" : "▶ Resume"; });
+}
+function wireHide(chkId, player, boxes){
+  document.getElementById(chkId).addEventListener("change", function(e){
+    player.hideNumbers = e.target.checked;
+    boxes.forEach(function(id){ var el = document.getElementById(id); if(el) el.classList.toggle("hiddenNums", e.target.checked); });
+    player._lastNum = 0; player.draw();
+  });
+}
+learnPlayer = new WavePlayer("playerCanvas", "playerEt", "playerRr", { annotate:true });
+quizPlayer = new WavePlayer("quizCanvas", "quizEt", "quizRr", { annotate:false });
+scenPlayer = new WavePlayer("scenCanvas", "scenEt", "scenRr", { annotate:false });
+wirePause("btnPause", learnPlayer); wirePause("btnPauseQ", quizPlayer); wirePause("btnPauseS", scenPlayer);
+wireHide("chkHide", learnPlayer, ["playerEtBox","playerRrBox"]); wireHide("chkHideQ", quizPlayer, ["quizEtBox","quizRrBox"]);
+document.getElementById("sweepSel").addEventListener("change", function(e){ learnPlayer.windowSec = parseInt(e.target.value, 10); learnPlayer.draw(); });
+document.getElementById("btnVariation").addEventListener("click", function(){ learnPlayer.setGeneration(makeGeneration(currentLearnKey)); });
+document.getElementById("btnNewQ").addEventListener("click", function(){ if(quiz){ quiz.gen = makeGeneration(quiz.keys[quiz.idx]); quizPlayer.setGeneration(quiz.gen); quizPlayer.start(); } });
+document.getElementById("btnMini").addEventListener("click", function(){ startQuiz(currentLearnKey, 5); showView("quiz"); });
+document.getElementById("btnErase").addEventListener("click", function(){ store = { attempts: [], days: [] }; saveStore(); refreshChrome(); renderAccuracy(); renderLearnList(); alert("Stats erased. Fresh start."); });
+renderLearnList(); renderScenList(); renderHome(); refreshChrome();
+learnPlayer.setGeneration(makeGeneration("normal"));
+window.CapnoApp = { store:function(){ return store; }, startQuiz:startQuiz, showView:showView, computeStreak:computeStreak, presetStats:presetStats, quiz:function(){ return quiz; }, openLearn:openLearn, openScenario:openScenario };
+</script>
+
+<script>
+/* Mergify Design Standard v1 — transitions.js (classic script, no modules,
+   no dependencies — safe to inline into a single-file offline app).
+   Exposes window.MergifyMotion:
+     .reduced()                 -> true if user prefers reduced motion
+     .swap(updateFn)            -> View Transitions API screen swap w/ fallback
+     .flip(parentEl, mutateFn)  -> FLIP list animator (add/remove/reorder)
+     .countUp(el, to, suffix)   -> animated dashboard number
+     .toast(message)            -> standard toast
+   The full MIT @formkit/auto-animate is vendored next to this file as
+   auto-animate.mjs for builds that use a bundler/module loader. This FLIP
+   implementation is the equivalent for single-file apps (where an ESM
+   import can't be inlined as a classic script): it covers the standard's
+   actual use — list add/remove/reorder at ~250ms, transform/opacity only.
+   Animate transform + opacity only. Respect reduced motion everywhere. */
+(function () {
+  "use strict";
+  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function reduced() { return mq.matches; }
+
+  /* Screen swap: use the View Transitions API when present (Baseline 2025,
+     same-document), else run the update instantly. A running view
+     transition briefly blocks pointer input — keep updates synchronous
+     and fast; never wrap async/network work in swap(). */
+  function swap(updateFn) {
+    if (reduced() || typeof document.startViewTransition !== "function") {
+      updateFn();
+      return Promise.resolve();
+    }
+    try {
+      var vt = document.startViewTransition(function () { updateFn(); });
+      return (vt && vt.finished) ? vt.finished.catch(function () {}) : Promise.resolve();
+    } catch (e) { updateFn(); return Promise.resolve(); }
+  }
+
+  /* FLIP list animator. mutateFn() performs the DOM change (add, remove,
+     reorder children of parentEl). Surviving children glide from old to
+     new position; entering children rise in. Removed children are handled
+     by CSS fade-out only if the app keeps them one frame (see
+     motion.css .flip-leave) — the simple, robust default here is:
+     survivors glide, entrances animate, exits are instant.
+     For exit animations use the vendored AutoAnimate module instead. */
+  function flip(parent, mutateFn) {
+    if (reduced() || !parent) { mutateFn(); return; }
+    var first = new Map();
+    Array.prototype.forEach.call(parent.children, function (el) {
+      first.set(el, el.getBoundingClientRect());
+    });
+    mutateFn();
+    Array.prototype.forEach.call(parent.children, function (el) {
+      var f = first.get(el);
+      if (!f) { /* entering */
+        el.classList.add("flip-enter");
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { el.classList.remove("flip-enter"); });
+        });
+        el.classList.add("flip-item");
+        return;
+      }
+      var l = el.getBoundingClientRect();
+      var dx = f.left - l.left, dy = f.top - l.top;
+      if (dx || dy) {
+        el.classList.add("flip-item");
+        el.style.transform = "translate(" + dx + "px," + dy + "px)";
+        el.style.transition = "none";
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            el.style.transition = "";
+            el.style.transform = "";
+          });
+        });
+      }
+    });
+  }
+
+  function countUp(el, to, suffix) {
+    suffix = suffix || "";
+    if (reduced()) { el.textContent = to + suffix; return; }
+    var dur = 500, t0 = null, from = 0;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (to - from) * eased) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  function toast(message) {
+    var wrap = document.querySelector(".toast-wrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "toast-wrap";
+      document.body.appendChild(wrap);
+    }
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = CHECK + "<span></span>";
+    t.lastChild.textContent = message;
+    wrap.appendChild(t);
+    setTimeout(function () {
+      t.style.transition = "opacity 200ms, transform 200ms";
+      t.style.opacity = "0"; t.style.transform = "translateY(8px)";
+      setTimeout(function () { t.remove(); }, 220);
+    }, 2200);
+  }
+
+  window.MergifyMotion = { reduced: reduced, swap: swap, flip: flip,
+                           countUp: countUp, toast: toast };
+})();
+</script>
+<script>
+/* Design Standard retrofit wiring: More sheet + View-Transition screen swaps.
+   Additive only — the app's own navigation logic is untouched except that
+   showView is wrapped by the kit swap() (instant fallback, reduced-motion
+   aware), exactly as the kit template does it. */
+(function(){
+  "use strict";
+  var M = window.MergifyMotion;
+  var moreBtnEl = document.getElementById("moreBtn");
+  if (M && typeof window.showView === "function") {
+    var origShow = window.showView;
+    window.showView = function(name){
+      M.swap(function(){
+        origShow(name);
+        /* More-slot highlight must be synced INSIDE the swap: showView's own
+           nav toggle clears .on from the (data-go-less) More button, and the
+           view-transition update callback runs after click handlers. */
+        if (moreBtnEl) moreBtnEl.classList.toggle("on", name === "accuracy" || name === "settings");
+      });
+    };
+  }
+  var scrim = document.getElementById("moreScrim");
+  var moreBtn = document.getElementById("moreBtn");
+  function openSheet(){ if (scrim) scrim.hidden = false; }
+  function closeSheet(){ if (scrim) scrim.hidden = true; }
+  if (moreBtn) moreBtn.addEventListener("click", openSheet);
+  var closeBtn = document.getElementById("moreClose");
+  if (closeBtn) closeBtn.addEventListener("click", closeSheet);
+  if (scrim) scrim.addEventListener("click", function(e){ if (e.target === scrim) closeSheet(); });
+  scrim.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){
+      closeSheet();
+      if (moreBtn) moreBtn.classList.add("on");
+    });
+  });
+  document.querySelectorAll("nav.bottom button[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ if (moreBtn) moreBtn.classList.remove("on"); });
+  });
+})();
+</script>
+<script>
+/* ================= Capno Trainer v1.1 — Pro unlock (Play Billing) =================
+   Added in v1.1 (2026-11-16); the v1.0 script above is byte-identical to the
+   shipped 1.0 build. Tier map (decided 2026-11-16):
+     FREE (fresh installs): Learn for the 4 core patterns, Quick 10 quiz and
+       mini-drills on those patterns, My Accuracy, streak.
+     PRO (one-time pro_unlock via App Store, $0.99): all 13 patterns, all
+       scenarios, timed exam mode + score history, custom drill builder.
+   GRANDFATHERING (hard rule): any install carrying pre-v1.1 data — the
+   capnoTrainer.v1 localStorage key present at first v1.1 launch — keeps FULL
+   access permanently, including the new Pro features. The decision is made
+   once, on the first v1.1 launch, and persisted under capnoTrainer.v11.
+   (Capno v1.0 has no backup/restore feature, so no restore path exists.)
+   Billing mirrors the fleet's Blackout pattern: the native BillingBridge
+   (Play Billing Library 8.3.0) pushes state via window.__onBilling(json);
+   every entry point is guarded, so the trainer works fully (free tier)
+   wherever billing is absent, and presents Pro honestly — no fake checkout,
+   no dead button. The cached entitlement is only overwritten by a DEFINITIVE
+   Play answer (status "ready"); an "unavailable" result never revokes. */
+(function(){
+"use strict";
+var V11_KEY = "capnoTrainer.v11";
+var FREE_KEYS = ["normal", "hypervent", "hypovent", "sharkfin"];
+var st = { legacy:false, decided:false, pro:false, exams:[], sessions:[], promo:null, promoAtt:{ n:0, until:0 } };
+try {
+  var raw11 = localStorage.getItem(V11_KEY);
+  if (raw11) { var p11 = JSON.parse(raw11); if (p11) { for (var k in st) { if (p11[k] !== undefined) st[k] = p11[k]; } } }
+} catch(e){}
+function save11(){ try { localStorage.setItem(V11_KEY, JSON.stringify(st)); } catch(e){} }
+if (!st.decided) {
+  var hadV1 = false;
+  try { hadV1 = localStorage.getItem("capnoTrainer.v1") !== null; } catch(e){}
+  st.legacy = !!hadV1; st.decided = true; save11();
+}
+var billing = { status:"unknown", owned:false, price:null, debug:"" };
+function promoGranted(){ return !!(st.promo && st.promo.src === "promo"); }
+function proSource(){
+  if (st.legacy) return "legacy";
+  if (st.pro || billing.owned) return "play";
+  if (promoGranted()) return "promo";
+  return null;
+}
+function hasPro(){ return !!(st.legacy || st.pro || billing.owned || promoGranted()); }
+function isFreeKey(key){ return FREE_KEYS.indexOf(key) >= 0; }
+function toast(msg){ try { if (window.MergifyMotion && MergifyMotion.toast) MergifyMotion.toast(msg); } catch(e){} }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- billing state intake ---------- */
+window.__onBilling = function(json){
+  try {
+    var o = (typeof json === "string") ? JSON.parse(json) : json;
+    if (!o) return;
+    if (o.status) billing.status = o.status;
+    if (o.debug !== undefined) billing.debug = o.debug;
+    if (o.price) billing.price = o.price;
+    if (o.status === "ready" && typeof o.owned === "boolean") {
+      billing.owned = o.owned;
+      if (st.pro !== o.owned) { st.pro = o.owned; save11(); }
+    }
+    renderProSurfaces();
+    if (typeof window.renderLearnList === "function") window.renderLearnList();
+    if (typeof window.renderScenList === "function") window.renderScenList();
+  } catch(e){}
+};
+function billingRefresh(){
+  if (window.BillingBridge) {
+    try { var s = BillingBridge.getState(); if (s) window.__onBilling(s); } catch(e){}
+    try { BillingBridge.refresh(); } catch(e){}
+  }
+}
+
+/* ---------- Pro surfaces ---------- */
+function wireRestore(btn){
+  if (!btn) return;
+  btn.addEventListener("click", function(){
+    if (!window.BillingBridge) { toast("Restore runs through App Store in the Play Store version"); return; }
+    try { BillingBridge.restore(); } catch(e){}
+    toast("Checking your purchases…");
+  });
+}
+function renderPro(){
+  var card = $("proCard"); if (!card) return;
+  if (st.legacy) {
+    card.innerHTML = "<h3 style='margin-top:0'>Everything is unlocked 🎉</h3>" +
+      "<p class='disc'>This device had Capno Trainer before the Pro update, so the full trainer stays yours — all 13 patterns and their clinical cards, every scenario, the waveform anatomy explainer, the reference library, timed exam mode, score history and the drill builder. No purchase needed, ever. Thanks for training with us from the start.</p>";
+    return;
+  }
+  if (hasPro()) {
+    var activeCopy = (proSource() === "promo")
+      ? "All 13 patterns and their clinical cards, every scenario, the waveform anatomy explainer, the reference library, timed exam mode, score history and the drill builder are unlocked on this device — unlocked with a promo code, so the grant lives on this device and survives restarts. It isn't tied to a App Store purchase, so Restore neither adds nor removes it."
+      : "All 13 patterns and their clinical cards, every scenario, the waveform anatomy explainer, the reference library, timed exam mode, score history and the drill builder are unlocked on this device. If you ever reinstall, use Restore here and App Store will re-apply your purchase.";
+    card.innerHTML = "<h3 style='margin-top:0'>Pro is active ⭐</h3>" +
+      "<p class='disc'>" + activeCopy + "</p>" +
+      "<div class='controls'><button id='btnRestoreOwned'>Restore purchase</button></div>";
+    wireRestore($("btnRestoreOwned"));
+    return;
+  }
+  var price = billing.price || "$0.99";
+  card.innerHTML = "<h3 style='margin-top:0'>Unlock the full trainer</h3>" +
+    "<ul class='tight disc' style='margin:6px 0 10px'>" +
+    "<li><b>All 13 patterns</b> in Learn, each with its clinical card — free covers the 4 core patterns</li>" +
+    "<li><b>Waveform Anatomy</b> — the interactive capnogram, phase by phase</li>" +
+    "<li><b>Reference Library</b> — normal values, CPR doctrine, special situations, glossary</li>" +
+    "<li><b>All 12 clinical scenarios</b> with scored debriefs</li>" +
+    "<li><b>Timed exam mode</b> — exam conditions, saved scores</li>" +
+    "<li><b>Score history</b> — every exam and finished set, on this device</li>" +
+    "<li><b>Drill builder</b> — sets built from only the patterns you pick</li></ul>" +
+    "<div class='controls'><button class='primary' id='btnBuy'>Unlock Pro — " + price + "</button><button id='btnRestore'>Restore</button></div>" +
+    "<p class='small mut' id='proNote'></p>" +
+    "";
+  var note = $("proNote");
+  if (!window.BillingBridge) {
+    note.textContent = "Purchases run through App Store in the Play Store version of the app — this build has no store to bill through, so checkout can't open here. Nothing is charged.";
+  } else if (billing.status === "unavailable") {
+    note.textContent = "App Store billing isn't available on this device right now, so checkout can't open. Nothing is charged, and the free trainer keeps working.";
+  } else {
+    note.textContent = "One-time purchase via App Store. No subscription.";
+  }
+  $("btnBuy").addEventListener("click", function(){
+    if (!window.BillingBridge) { toast("Purchases run through App Store in the Play Store version"); return; }
+    if (billing.status === "ready") {
+      try { BillingBridge.buy(); } catch(e){ toast("Checkout couldn't open"); }
+    } else {
+      billingRefresh();
+      toast("App Store billing isn't available on this device yet");
+    }
+  });
+  wireRestore($("btnRestore"));
+  
+}
+function renderProSurfaces(){
+  var hp = $("homePriceText");
+  if (hp) {
+    if (st.legacy) hp.innerHTML = "<b>Full version — unlocked on this device.</b> You had Capno Trainer before the Pro update, so everything stays included: all 13 patterns and clinical cards, all scenarios, waveform anatomy, the reference library, exam mode, score history and the drill builder. No purchase needed.";
+    else if (proSource() === "promo") hp.innerHTML = "<b>Pro — unlocked with a promo code.</b> All 13 patterns and clinical cards, all scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder are yours on this device. No subscription.";
+    else if (hasPro()) hp.innerHTML = "<b>Pro — unlocked.</b> All 13 patterns and clinical cards, all scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder are yours. One-time purchase, no subscription.";
+    else hp.innerHTML = "<b>Free — core trainer included.</b> Learn the 4 core patterns and run the Quick 10 quiz on them, free forever. <b>Capno Pro</b> (one-time " + (billing.price || "$0.99") + " via App Store) unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder. No subscription.";
+  }
+  var sp = $("settingsPriceText");
+  if (sp) {
+    if (st.legacy) sp.textContent = "Full version — this device had Capno Trainer before the Pro update, so all 13 patterns and clinical cards, scenarios, waveform anatomy, the reference library, exam mode, score history and the drill builder stay unlocked at no charge.";
+    else if (proSource() === "promo") sp.textContent = "Pro — promo code, active on this device. All 13 patterns and clinical cards, scenarios, waveform anatomy, the reference library, exam mode, score history and drill builder unlocked. No subscription.";
+    else if (hasPro()) sp.textContent = "Pro — one-time purchase via App Store, active on this device. All 13 patterns and clinical cards, scenarios, waveform anatomy, the reference library, exam mode, score history and drill builder unlocked. No subscription.";
+    else sp.textContent = "Free — core trainer: 4 core patterns in Learn plus the Quick 10 quiz. Capno Pro is a one-time " + (billing.price || "$0.99") + " purchase via App Store (no subscription) and unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder.";
+  }
+  var sub = $("learnBtnSub");
+  if (sub) sub.textContent = hasPro() ? "All 13 patterns, annotated" : "Core patterns — 4 of 13 (Pro unlocks all)";
+  renderPro();
+  renderPromoSettings();
+}
+
+/* ---------- gates on the app's own UI entry points ----------
+   (window-level functions — every button/nav path in the app resolves
+   through these. The CapnoApp handle intentionally keeps the original
+   references, exactly as the v1.0 verification harness exercises them.) */
+var origOpenLearn = window.openLearn;
+window.openLearn = function(key){
+  if (!hasPro() && !isFreeKey(key)) { toast("That pattern is part of Capno Pro"); showView("pro"); return; }
+  return origOpenLearn(key);
+};
+var origOpenScenario = window.openScenario;
+window.openScenario = function(v){
+  if (!hasPro()) { toast("Scenarios are part of Capno Pro"); showView("pro"); return; }
+  return origOpenScenario(v);
+};
+var origStartQuiz = window.startQuiz;
+window.startQuiz = function(fixedKey, count){
+  if (fixedKey) {
+    if (!hasPro() && !isFreeKey(fixedKey)) { toast("That drill is part of Capno Pro"); showView("pro"); return; }
+    return origStartQuiz(fixedKey, count);
+  }
+  if (hasPro()) return origStartQuiz(null, count);
+  var keys = [], pool = shuffle(FREE_KEYS.slice());
+  while (keys.length < count) { if (!pool.length) pool = shuffle(FREE_KEYS.slice()); keys.push(pool.pop()); }
+  quiz = { keys:keys, idx:0, patternScore:0, valueScore:0, missed:[], mode:"quiz", pendingPattern:null, gen:null };
+  loadQuizQuestion();
+};
+var origShowResults = window.showResults;
+window.showResults = function(){
+  origShowResults();
+  try {
+    if (window.quiz && quiz.keys) {
+      st.sessions.push({ at:new Date().toISOString(), mode:quiz.mode, score:quiz.patternScore, valueScore:quiz.valueScore, total:quiz.keys.length });
+      if (st.sessions.length > 100) st.sessions = st.sessions.slice(-100);
+      save11();
+    }
+  } catch(e){}
+};
+var origRenderLearn = window.renderLearnList;
+window.renderLearnList = function(){
+  origRenderLearn();
+  if (hasPro()) return;
+  var cards = $("learnList").children;
+  for (var i = 0; i < cards.length && i < PRESET_KEYS.length; i++) {
+    if (isFreeKey(PRESET_KEYS[i])) continue;
+    var badge = document.createElement("span"); badge.className = "pill"; badge.textContent = "🔒 Pro";
+    cards[i].insertBefore(badge, cards[i].firstChild);
+    var btn = cards[i].querySelector("button"); if (btn) btn.textContent = "Unlock with Pro";
+  }
+};
+var origRenderScen = window.renderScenList;
+window.renderScenList = function(){
+  origRenderScen();
+  if (hasPro()) return;
+  var cards = $("scenList").children;
+  for (var i = 0; i < cards.length; i++) {
+    var badge = document.createElement("span"); badge.className = "pill"; badge.textContent = "🔒 Pro";
+    cards[i].insertBefore(badge, cards[i].firstChild);
+    var btn = cards[i].querySelector("button"); if (btn) btn.textContent = "Unlock with Pro";
+  }
+};
+
+/* ---------- navigation: gate Pro views, render v1.1 views ---------- */
+var GATED = { exam:1, drill:1, history:1 };
+var myView = "home";
+var origShowView = window.showView;
+window.showView = function(name){
+  if (myView === "exam" && name !== "exam" && exam && exam.active) finishExam(false);
+  if (GATED[name] && !hasPro()) { toast("That's part of Capno Pro"); name = "pro"; }
+  myView = name;
+  origShowView(name);
+  if (name === "pro") renderPro();
+  if (name === "exam") renderExamSetup();
+  if (name === "drill") renderDrill();
+  if (name === "history") renderHistory();
+  if (name !== "exam" && window.examPlayer) examPlayer.stop();
+  var mb = $("moreBtn");
+  if (mb && (name === "exam" || name === "drill" || name === "history" || name === "pro")) mb.classList.add("on");
+};
+
+/* ---------- timed exam (Pro) ---------- */
+var examPlayer = null;
+var exam = null;
+function fmtClock(s){ s = Math.max(0, Math.ceil(s)); var m = Math.floor(s/60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+function renderExamSetup(){
+  if (exam && exam.active) return;
+  $("examSetup").style.display = "block";
+  $("examRun").style.display = "none";
+  $("examDone").style.display = "none";
+}
+function startExam(){
+  var count = parseInt($("examCountSel").value, 10) || 10;
+  var keys = shuffle(PRESET_KEYS.slice());
+  while (keys.length < count) keys = keys.concat(shuffle(PRESET_KEYS.slice()));
+  keys = keys.slice(0, count);
+  exam = { keys:keys, idx:0, answers:[], active:true, deadline:Date.now() + count * 45 * 1000, timer:null, pendingPattern:null, pendingValue:null, chosenPattern:null, startedAt:new Date().toISOString() };
+  $("examSetup").style.display = "none";
+  $("examDone").style.display = "none";
+  $("examRun").style.display = "block";
+  if (!examPlayer) { examPlayer = new WavePlayer("examCanvas", "examEt", "examRr", {}); window.examPlayer = examPlayer; }
+  exam.timer = setInterval(tickExam, 250);
+  loadExamQuestion();
+  examPlayer.start();
+}
+function tickExam(){
+  if (!exam || !exam.active) return;
+  var left = (exam.deadline - Date.now()) / 1000;
+  $("examTimer").textContent = fmtClock(left);
+  if (left <= 0) finishExam(false);
+}
+function loadExamQuestion(){
+  var key = exam.keys[exam.idx], p = PRESETS[key];
+  exam.pendingPattern = null; exam.pendingValue = null; exam.chosenPattern = null;
+  examPlayer.setGeneration(makeGeneration(key));
+  $("examProg").textContent = "Question " + (exam.idx + 1) + " of " + exam.keys.length;
+  $("examTimer").textContent = fmtClock((exam.deadline - Date.now()) / 1000);
+  $("examValBox").style.display = "none";
+  var box = $("examOpts"); box.innerHTML = "";
+  shuffle([key].concat(p.confuse.slice(0, 3))).forEach(function(k){
+    var b = document.createElement("button"); b.textContent = PRESETS[k].title; b.setAttribute("data-key", k);
+    b.addEventListener("click", function(){ examAnswerPattern(k); });
+    box.appendChild(b);
+  });
+}
+/* Exam conditions (fix pass 2026-11-16, O1): a pick is locked in with a
+   neutral selected state ONLY — no correct/wrong colouring until the
+   end-of-exam review. The shared markOptions() coloured the correct
+   answer green mid-exam, leaking it; it is still used by quizzes,
+   mini-drills, scenarios and the drill builder, which keep their
+   immediate feedback by design. */
+function markExamPick(container, chosenKey, attr){
+  container.querySelectorAll("button").forEach(function(b){
+    b.disabled = true;
+    if (b.getAttribute(attr) === chosenKey) b.classList.add("sel");
+  });
+}
+function examAnswerPattern(chosen){
+  if (!exam || !exam.active || exam.pendingPattern !== null) return;
+  var key = exam.keys[exam.idx], p = PRESETS[key];
+  exam.chosenPattern = chosen;
+  exam.pendingPattern = (chosen === key);
+  markExamPick($("examOpts"), chosen, "data-key");
+  var isValueQ = p.behaviour.indexOf("mmHg") >= 0 || p.behaviour === BEHAVIOURS.valAbsent;
+  $("examValQ").textContent = isValueQ ? "What EtCO₂ range does the peak fall in?" : "What does the trace do over time?";
+  $("examValBox").style.display = "block";
+  var box = $("examValOpts"); box.innerHTML = "";
+  behaviourOptions(p.behaviour).forEach(function(v){
+    var b = document.createElement("button"); b.textContent = v; b.setAttribute("data-val", v);
+    b.addEventListener("click", function(){ examAnswerValue(v); });
+    box.appendChild(b);
+  });
+}
+function examAnswerValue(chosen){
+  if (!exam || !exam.active || exam.pendingValue !== null) return;
+  var key = exam.keys[exam.idx], p = PRESETS[key];
+  exam.pendingValue = (chosen === p.behaviour);
+  markExamPick($("examValOpts"), chosen, "data-val");
+  exam.answers.push({ key:key, patternOk:exam.pendingPattern, valueOk:exam.pendingValue, chosenPattern:exam.chosenPattern, chosenValue:chosen });
+  recordAttempt("exam", key, exam.pendingPattern, { valueCorrect: exam.pendingValue });
+  exam.idx++;
+  if (exam.idx >= exam.keys.length) finishExam(true);
+  else loadExamQuestion();
+}
+function finishExam(completed){
+  if (!exam || !exam.active) return;
+  exam.active = false;
+  if (exam.timer) { clearInterval(exam.timer); exam.timer = null; }
+  if (examPlayer) examPlayer.stop();
+  var pc = 0, vc = 0;
+  exam.answers.forEach(function(a){ if (a.patternOk) pc++; if (a.valueOk) vc++; });
+  st.exams.push({ at:exam.startedAt, total:exam.keys.length, answered:exam.answers.length, patternCorrect:pc, valueCorrect:vc, completed:!!completed });
+  if (st.exams.length > 100) st.exams = st.exams.slice(-100);
+  save11();
+  $("examRun").style.display = "none";
+  $("examSetup").style.display = "none";
+  $("examDone").style.display = "block";
+  $("examScore").textContent = pc + " / " + exam.keys.length;
+  $("examDetail").textContent =
+    (completed ? "Exam complete. " : "Exam ended early — " + exam.answers.length + " of " + exam.keys.length + " questions answered. ") +
+    "Value/trend calls: " + vc + " / " + exam.answers.length + " correct.";
+  var wrap = $("examReview"); wrap.innerHTML = "";
+  exam.answers.forEach(function(a, i){
+    var row = document.createElement("p"); row.className = "small"; row.style.margin = "6px 0";
+    row.innerHTML = (i + 1) + ". <b>" + PRESETS[a.key].title + "</b> — pattern: " +
+      (a.patternOk ? "✓ correct" : "✗ (you picked " + PRESETS[a.chosenPattern].title + ")") +
+      " · value/trend: " + (a.valueOk ? "✓ correct" : "✗");
+    wrap.appendChild(row);
+  });
+  if (exam.answers.length < exam.keys.length) {
+    var left = document.createElement("p"); left.className = "small mut";
+    left.textContent = "Unanswered questions are not recorded — run a new exam any time.";
+    wrap.appendChild(left);
+  }
+  exam = null;
+}
+
+/* ---------- drill builder (Pro) ---------- */
+var drillSel = {}, drillCount = 10;
+function updateDrillStart(){
+  var chosen = PRESET_KEYS.filter(function(k){ return drillSel[k]; });
+  var start = $("btnDrillStart");
+  start.disabled = !chosen.length;
+  start.textContent = chosen.length ? ("Start drill — " + drillCount + " questions") : "Select at least one pattern";
+}
+function renderDrill(){
+  var wrap = $("drillChips"); wrap.innerHTML = "";
+  PRESET_KEYS.forEach(function(key){
+    var b = document.createElement("button");
+    b.className = drillSel[key] ? "sel" : "";
+    b.textContent = PRESETS[key].title;
+    b.style.margin = "2px";
+    b.addEventListener("click", function(){ drillSel[key] = !drillSel[key]; renderDrill(); });
+    wrap.appendChild(b);
+  });
+  updateDrillStart();
+}
+function startDrill(){
+  var chosen = PRESET_KEYS.filter(function(k){ return drillSel[k]; });
+  if (!chosen.length) return;
+  var keys = [], pool = shuffle(chosen.slice());
+  while (keys.length < drillCount) { if (!pool.length) pool = shuffle(chosen.slice()); keys.push(pool.pop()); }
+  quiz = { keys:keys, idx:0, patternScore:0, valueScore:0, missed:[], mode:"drill", pendingPattern:null, gen:null };
+  var hide = $("drillHide").checked;
+  var chk = $("chkHideQ"); if (chk) chk.checked = hide;
+  quizPlayer.hideNumbers = hide;
+  ["quizEtBox", "quizRrBox"].forEach(function(id){ var el = $(id); if (el) el.classList.toggle("hiddenNums", hide); });
+  quizPlayer._lastNum = 0;
+  loadQuizQuestion();
+  showView("quiz");
+}
+
+/* ---------- score history (Pro) ---------- */
+function fmtWhen(iso){
+  try { var d = new Date(iso); return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }); }
+  catch(e){ return iso; }
+}
+function renderHistory(){
+  var ex = $("histExams"); ex.innerHTML = "";
+  if (!st.exams.length) ex.innerHTML = "<p class='mut small'>No exams yet — run a Timed Exam and it lands here.</p>";
+  st.exams.slice().reverse().forEach(function(r){
+    var d = document.createElement("div"); d.className = "card";
+    d.innerHTML = "<p><b>" + r.patternCorrect + " / " + r.total + "</b> patterns · " + r.valueCorrect + " / " + r.answered + " value calls</p><p class='mut small'>" + fmtWhen(r.at) + (r.completed ? " · completed" : " · ended early (" + r.answered + " answered)") + "</p>";
+    ex.appendChild(d);
+  });
+  var ss = $("histSessions"); ss.innerHTML = "";
+  if (!st.sessions.length) ss.innerHTML = "<p class='mut small'>No finished sets yet — complete a Quick 10, a mini-drill or a custom drill.</p>";
+  st.sessions.slice().reverse().forEach(function(r){
+    var label = r.mode === "mini" ? "Mini-drill" : (r.mode === "drill" ? "Custom drill" : "Quick 10");
+    var d = document.createElement("div"); d.className = "card";
+    d.innerHTML = "<p><b>" + label + " — " + r.score + " / " + r.total + "</b> patterns · " + r.valueScore + " / " + r.total + " value calls</p><p class='mut small'>" + fmtWhen(r.at) + "</p>";
+    ss.appendChild(d);
+  });
+}
+
+/* ---------- init ---------- */
+$("btnExamStart").addEventListener("click", startExam);
+$("btnExamQuit").addEventListener("click", function(){ finishExam(false); });
+$("btnExamAgain").addEventListener("click", function(){ renderExamSetup(); });
+$("btnExamHistory").addEventListener("click", function(){ showView("history"); });
+$("btnDrillStart").addEventListener("click", startDrill);
+$("drillCounts").querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){
+    drillCount = parseInt(b.getAttribute("data-n"), 10) || 10;
+    $("drillCounts").querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x === b); });
+    updateDrillStart();
+  });
+});
+renderProSurfaces();
+if (typeof window.renderLearnList === "function") window.renderLearnList();
+if (typeof window.renderScenList === "function") window.renderScenList();
+billingRefresh();
+
+/* ---------- promo codes (v1.3, fleet promo standard 2026-11-18) ----------
+   A promo grant is a distinct entitlement (source "promo") beside the Play
+   purchase state: it lives in the persisted v11 store, survives restart and
+   force-stop, and is never removed by a purchase restore or a billing
+   re-check (the __onBilling handler above only ever writes st.pro). Capno
+   has no backup/restore surface, so the grant's persistence is the store
+   itself — the same store that carries exams and sessions. Only salted
+   SHA-256 hashes of the codes ship in this file; entry is case-insensitive.
+   Plaintext codes live only in BUILD-RECORD-v1.3.md (Jim's eyes). */
+var PROMO_SALT_C = "capno-promo-v1";
+var PROMO_HASHES_C = {
+  "df6c5622890953d9524782355376969eaa4318c3ce97e1490b51dbdaace1a537": "family",
+  "3e228e484cb5c373d4f2c9ff936c4cd923280443abc5842d1441230938508785": "tester"
+};
+function sha256hexC(ascii){
+  function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+  var maxWord=Math.pow(2,32), result="";
+  var words=[], asciiBitLength=ascii.length*8;
+  var hash=sha256hexC.h=sha256hexC.h||[], k=sha256hexC.k=sha256hexC.k||[];
+  var primeCounter=k.length, isComposite={};
+  for(var candidate=2; primeCounter<64; candidate++){
+    if(!isComposite[candidate]){
+      for(var i=0;i<313;i+=candidate){ isComposite[i]=candidate; }
+      hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii+="\x80";
+  while(ascii.length%64-56) ascii+="\x00";
+  for(var i=0;i<ascii.length;i++){ words[i>>2]|=ascii.charCodeAt(i)<<((3-i)%4)*8; }
+  words[words.length]=(asciiBitLength/maxWord)|0;
+  words[words.length]=asciiBitLength;
+  for(var j=0;j<words.length;){
+    var w=words.slice(j,j+=16), oldHash=hash;
+    hash=hash.slice(0,8);
+    for(var i=0;i<64;i++){
+      var w15=w[i-15], w2=w[i-2];
+      var a=hash[0], e=hash[4];
+      var temp1=hash[7]
+        +(rr(e,6)^rr(e,11)^rr(e,25))
+        +((e&hash[5])^((~e)&hash[6]))
+        +k[i]
+        +(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(var i=0;i<8;i++){ hash[i]=(hash[i]+oldHash[i])|0; }
+  }
+  for(var i=0;i<8;i++){
+    for(var j=3;j+1;j--){
+      var b=(hash[i]>>(j*8))&255;
+      result+=((b<16)?"0":"")+b.toString(16);
+    }
+  }
+  return result;
+}
+
+function wirePromoField(inputId, errId, btn){
+  if (btn) btn.addEventListener("click", function(){ applyPromo(inputId, errId); });
+  var inp = $(inputId);
+  if (inp) inp.addEventListener("keydown", function(e){ if (e.key === "Enter") applyPromo(inputId, errId); });
+}
+function renderPromoSettings(){
+  var el = $("promoStatusS"); if (!el) return;
+  var src = proSource();
+  if (src === "promo") el.textContent = "Pro — promo code, active on this device. The full trainer is unlocked; the grant lives on this device and survives restarts.";
+  else if (src === "legacy") el.textContent = "This device already has the full version unlocked (you had Capno Trainer before the Pro update) — no code needed.";
+  else if (src === "play") el.textContent = "Pro is already active on this device via App Store — no code needed. A code entered here is kept as a backup grant.";
+  else el.textContent = "If the developer gave you a promo code, enter it here — it unlocks Capno Pro on this device, permanently.";
+}
+
+renderPromoSettings();
+
+window.CapnoPro = { state:function(){ return st; }, hasPro:hasPro, billing:function(){ return billing; },
+  FREE_KEYS:FREE_KEYS.slice(), startExam:startExam, exam:function(){ return exam; }, finishExam:finishExam,
+  promo:function(){ return { granted:promoGranted(), source:proSource() }; } };
+})();
+</script>
+<script>
+/* ================= Capno Trainer v1.2 — landing, anatomy, clinical cards,
+   reference library, +4 scenarios =================
+   Added in v1.2 (2026-11-17); the v1.0 and v1.1 scripts above are unchanged
+   in behaviour (v1.1 copy strings updated for the new tier map only).
+   Tier map after this pass:
+     FREE: landing, the 4 core patterns + their clinical cards, Quick 10 on
+       the core 4, core mini-drills, My Accuracy, streak.
+     PRO ($0.99 pro_unlock): the other 9 patterns + their cards, Waveform
+       Anatomy, Reference Library, all 12 scenarios, timed exam, score
+       history, drill builder.
+   Grandfathering is the v1.1 rule, untouched: pre-v1.1 data on the device
+   means full access, and CapnoPro.hasPro() already accounts for it — every
+   gate below asks hasPro(), so legacy installs pass automatically.
+   All clinical values in the new content are mapped to published sources
+   in SOURCES.md (app root). No doses anywhere — educational generalities. */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+function hasPro12(){ try { return !!(window.CapnoPro && window.CapnoPro.hasPro()); } catch(e){ return false; } }
+function toast12(msg){ try { if (window.MergifyMotion && MergifyMotion.toast) MergifyMotion.toast(msg); } catch(e){} }
+
+/* ---------- per-pattern clinical cards ---------- */
+var CLINICAL_CARDS = {
+normal:{ means:"Ventilation and perfusion are matched well enough that alveolar CO₂ reaches the sensor cleanly. This is the reference trace — every abnormal pattern in the library is a distortion of this wave.",
+  causes:["A healthy airway and lungs with appropriate ventilation","A correctly placed, patent airway being ventilated at a normal rate"],
+  actions:["Use it as your comparison standard: when a trace looks wrong, name which part of this wave changed","Read the EtCO₂ at the end of the plateau — 35–45 mmHg is the normal range","Keep monitoring: a normal trace now is not a promise about five minutes from now"] },
+hypervent:{ means:"Minute ventilation exceeds CO₂ production, so CO₂ is washed out faster than it is made. The mechanics of each breath are fine — there are simply too many of them, or they are too big.",
+  causes:["Pain, anxiety or fear driving the rate up","Fever or early sepsis","Compensation for metabolic acidosis — classically DKA (Kussmaul breathing)","A ventilator or bagging rate set too fast — the commonest field cause","Head injury with an abnormal respiratory drive"],
+  actions:["Count the actual rate — including your own bagging rate","Slow ventilation toward normal and watch the EtCO₂ recover","Hunt the driver (pain, fever, acidosis) instead of treating the number alone","In head injury, avoid sustained hyperventilation — it cuts cerebral perfusion"] },
+hypovent:{ means:"Minute ventilation is too low for the CO₂ being produced, so CO₂ accumulates and the end-tidal value climbs. Each breath is mechanically normal; there just aren't enough of them.",
+  causes:["Sedation or opioid effect blunting the drive to breathe","Fatigue or exhaustion in a patient who has been working to breathe","Reduced consciousness or neuromuscular weakness","A ventilator rate or volume set too low","Airway obstruction reducing effective ventilation"],
+  actions:["Support ventilation — assist or take over at a normal rate per protocol","Check the airway and the patient's drive, and escalate per protocol","Reassess continuously: hypoventilation is a trend diagnosis","After ROSC, restore normal ventilation — target normocapnia and avoid swinging into hyperventilation"] },
+sharkfin:{ means:"Obstructed expiration. Narrowed airways empty slowly and unevenly, so Phase II stretches out, Phase III never forms, and the alpha angle opens past its normal 100–110°.",
+  causes:["Bronchospasm — an asthma or COPD exacerbation","Anaphylaxis with bronchospasm","A kinked or partially obstructed tube","Secretions or a foreign body narrowing the airway"],
+  actions:["Read the shape, not the number — a normal EtCO₂ with a shark fin is still a sick airway","Manage per local bronchospasm protocol and reassess the waveform as treatment lands","Allow full exhalation — don't stack breaths on a slow-emptying lung","A rising EtCO₂ in a tiring patient is ominous: ventilation may be failing, not improving"] },
+rosc:{ means:"Restored cardiac output suddenly delivers CO₂-rich blood to the lungs, so the end-tidal value steps up and stays up. The jump is perfusion returning — not a change in ventilation.",
+  causes:["Return of spontaneous circulation during CPR","Transient mimics: bicarbonate administration and epinephrine can perturb EtCO₂ briefly"],
+  actions:["Note the time, and check for a pulse at the next scheduled pause — don't stop compressions mid-cycle on the number alone","A rise of more than 10 mmHg may indicate ROSC (2025 AHA)","Once ROSC is confirmed, switch to post-arrest care: ventilate to normocapnia and avoid hyperventilation"] },
+displaced:{ means:"The tube is not in the trachea, or has moved out of it. The first few breaths wash a little residual gastric CO₂ out, so the trace decays over several breaths instead of vanishing instantly.",
+  causes:["An oesophageal intubation not recognised at placement","Tube movement during transfers, repositioning or patient movement","A tube placed too shallow, or cuff herniation","The patient coughing or biting the tube out"],
+  actions:["Treat it as an airway emergency — reassess tube position and ventilation immediately per protocol","Confirm placement with continuous waveform capnography plus clinical assessment — the most reliable method (2025 AHA, Class 1)","If position is in doubt, follow your protocol for removing and re-securing the airway — an unrecognised oesophageal tube is lethal","In prolonged arrest, remember low flow alone can shrink the trace — interpret it with the clinical picture"] },
+disconnect:{ means:"No gas is reaching the sensor at all. The capnograph cannot tell you whether that is the circuit, the sensor or the patient — your hands have to.",
+  causes:["A circuit disconnection at any joint","A sensor displaced, flooded or failed","True apnoea — the patient has stopped breathing","Ventilator failure or an empty oxygen supply"],
+  actions:["Patient first: look for chest rise and feel for air movement","Then work the chain systematically — airway, connections, sensor, ventilator","Never assume monitor error until the patient is proven to be ventilating","If the patient is apnoeic: ventilate and escalate per protocol"] },
+rebreath:{ means:"Exhaled CO₂ is being inhaled again instead of cleared. Inspired gas is no longer CO₂-free, so the baseline lifts off zero, the peaks ride high, and the beta angle opens past 90°.",
+  causes:["An exhausted CO₂ absorber in a circle system","An incompetent inspiratory or expiratory valve","Inadequate fresh gas flow","Excess apparatus dead space"],
+  actions:["Check the circuit, valves and absorber per equipment guidance","Increase fresh gas flow per equipment guidance","Don't chase the peak with rate alone — hypoventilation raises peaks but keeps a zero baseline; a floating baseline fingers the circuit"] },
+curare:{ means:"A spontaneous inspiratory effort partway through expiration pulls fresh gas past the sensor and dilutes the sample — a bite out of the plateau. It is the signature of neuromuscular blockade wearing off in a ventilated patient.",
+  causes:["A neuromuscular blocking agent wearing off","Blockade too light for what is being done","The patient beginning to breathe against the ventilator"],
+  actions:["Inform the team looking after the patient — blockade is fading","Don't mistake it for obstruction (a shark fin has no plateau at all) or a leak (ragged, irregular variability)","Anticipate growing spontaneous effort — the ventilation plan may need review by the team"] },
+cardiogenic:{ means:"Each heartbeat physically jostles the lungs and squeezes out tiny puffs of gas. They register as small, regular ripples on the plateau that keep time with the pulse rather than the breathing.",
+  causes:["Normal cardiac activity next to the lungs — usually a benign finding","Most visible at slow respiratory rates and low expiratory flows","A large heart sitting close to the airways can make it more prominent"],
+  actions:["Check the ripples against the pulse — if they march with the heart rate, that is the tell","Tell it apart from a curare cleft (one dip per breath — the patient's own effort) and from a leak (irregular chaos)","Usually no action is needed beyond recognising it for what it is"] },
+leak:{ means:"Gas escapes around the cuff or past a partial obstruction, so the sample reaching the sensor changes from breath to breath. The variability itself is the diagnosis — no single number from this trace can be trusted.",
+  causes:["An under-inflated or damaged cuff","A tube too small for the airway, or sitting too high","A partial obstruction — secretions, kinking, biting","A circuit leak at a connection"],
+  actions:["Check cuff volume and tube position per protocol","Check the connections and look for a partial obstruction","Fix the leak first, then read the number — in that order"] },
+cpr:{ means:"During CPR with ventilation held steady, EtCO₂ stops being a ventilation number and becomes a flow meter: it reports how much blood your compressions are moving through the lungs.",
+  causes:["Compression depth, rate and full recoil — the big three","Compression interruptions dropping flow to zero","Ventilation creep: bagging too fast falsely lowers the value","Prolonged arrest with falling pulmonary blood flow"],
+  actions:["Target an EtCO₂ above 10 mmHg, ideally 20 or more (2025 AHA) — if it is low, optimise depth, rate and recoil","Rotate compressors before fatigue drags the value down","Watch for the sudden sustained jump — that is the ROSC pattern, a different picture","Never stop on one low value alone: after 20 minutes of ALS, a value under 10 mmHg is only one component of a multimodal decision — and no cutoff applies to a non-intubated patient"] },
+sedation:{ means:"Deepening sedation blunts the drive to breathe. Minute ventilation ebbs gradually, CO₂ creeps upward, and the deterioration hides in the trend — minutes before oxygen saturation falls.",
+  causes:["Procedural sedation deepening past the intended level","An opioid effect on respiratory drive","Fatigue in a patient with little reserve","Airway positioning worsening as tone is lost"],
+  actions:["Act on the trend, not the snapshot — support ventilation early and escalate per protocol","Stimulate, reposition the airway and assist breathing as needed per protocol","Don't wait for desaturation — the early warning is the entire point of capnography in sedation","Keep watching after you intervene: the drift can quietly resume"] }
+};
+function clinList(items){
+  return "<ul class='tight disc' style='margin:4px 0 8px'>" + items.map(function(i){ return "<li>" + i + "</li>"; }).join("") + "</ul>";
+}
+function renderClinCard(key){
+  var host = $("clinCard"); if (!host) return;
+  var c = CLINICAL_CARDS[key];
+  if (!c || !PRESETS[key]) { host.innerHTML = ""; return; }
+  host.innerHTML = "<div class='card clin'><h3>Clinical card — " + PRESETS[key].title + "</h3>" +
+    "<h3>What it means</h3><p>" + c.means + "</p>" +
+    "<h3>Common causes</h3>" + clinList(c.causes) +
+    "<h3>Field actions</h3>" + clinList(c.actions) +
+    "<p class='small mut'>Educational generalities only — follow your local protocols and medical direction.</p></div>";
+}
+var prevOpenLearn12 = window.openLearn;
+window.openLearn = function(key){
+  /* Render decision mirrors the v1.1 gate exactly (free key or hasPro).
+     It must NOT be based on the player view's .on class after the call:
+     the kit's View-Transition swap applies class changes asynchronously
+     in a real WebView, so a post-call class check races the swap and the
+     card silently never renders (found on device, 2026-11-17 — jsdom's
+     synchronous fallback could not reproduce it). The card container
+     exists regardless of swap timing, so rendering synchronously is safe. */
+  var allowed = false;
+  try { allowed = hasPro12() || (window.CapnoPro && window.CapnoPro.FREE_KEYS.indexOf(key) >= 0); } catch(e){}
+  var r = prevOpenLearn12(key);
+  if (allowed) renderClinCard(key);
+  return r;
+};
+
+/* ---------- waveform anatomy ---------- */
+var ANATOMY = {
+phase1:{ t:"Phase I — dead-space gas", b:"Exhalation opens with gas from the conducting airways — the anatomical dead space. It never reached the alveoli, so it carries no CO₂ and the trace sits on the zero baseline. What distorts it: a baseline that won't sit at zero means the breath is starting from CO₂-containing gas — think rebreathing." },
+phase2:{ t:"Phase II — the expiratory upstroke", b:"Dead-space gas mixes with CO₂-rich alveolar gas and the trace climbs steeply toward the plateau. What distorts it: obstruction. When airways narrow, alveoli empty slowly and unevenly, the upstroke stretches out and slants — the first stroke of the shark fin." },
+alpha:{ t:"The alpha (α) angle", b:"The angle where Phase II meets Phase III — normally 100–110°. It opens up beyond 110° when expiration is obstructed, alongside a steepening Phase III slope. In asthma and COPD this angle widens before the EtCO₂ number ever moves." },
+phase3:{ t:"Phase III — the alveolar plateau", b:"Pure alveolar gas emptying. The plateau slopes gently upward because alveoli empty at slightly different rates. EtCO₂ is read at the very end of the plateau, just before inspiration — that value, normally 35–45 mmHg, is the number on the monitor. What distorts it: a steep slope means obstructive disease; a dip carved out of it is a curare cleft; ripples keeping time with the pulse are cardiogenic oscillations." },
+phase4:{ t:"Phase IV — the terminal upswing", b:"Occasionally the plateau ends in a final steep rise instead of levelling off. This terminal upswing is described in pregnancy and in obesity, where reduced thoracic compliance and low lung volumes change how the last alveolar gas empties. A variant to recognise — not a fault to chase." },
+beta:{ t:"The beta (β) angle", b:"The angle where Phase III drops away into Phase 0 — normally about 90°. It increases when exhaled CO₂ is being rebreathed: a faulty inspiratory valve, an exhausted CO₂ absorber, or too much apparatus dead space all open this angle as the baseline lifts off zero." },
+phase0:{ t:"Phase 0 — inspiration", b:"Fresh gas floods in and the CO₂ at the sensor crashes back to zero — the sharp inspiratory downstroke. (Some texts number this limb Phase IV; the standard terminology calls it Phase 0, the inspiratory segment.) What distorts it: a slow, slanted return — or one that never reaches zero — points at rebreathing or a sluggish sampling line." }
+};
+function selectAnat(k){
+  var a = ANATOMY[k]; if (!a) return;
+  $("anatTitle").textContent = a.t;
+  $("anatBody").textContent = a.b;
+  document.querySelectorAll("#anatChips button").forEach(function(b){ b.classList.toggle("sel", b.getAttribute("data-anat") === k); });
+  document.querySelectorAll("#anatSvg .hot").forEach(function(h){ h.classList.toggle("sel", h.getAttribute("data-anat") === k); });
+}
+document.querySelectorAll("[data-anat]").forEach(function(el){
+  el.addEventListener("click", function(){ selectAnat(el.getAttribute("data-anat")); });
+});
+
+/* ---------- four more scenarios (v1.2) — existing patterns, no new engine work ---------- */
+VIGNETTES.push(
+{id:"sc-arrest-tube", presetKey:"displaced", stem:"Sixteen minutes into a cardiac arrest with an advanced airway in place, the waveform has dwindled to a barely-there wiggle around 4 mmHg. Compressions are good and have not paused. A colleague says: 'The tube's out — pull it.'",
+ actions:["Don't pull it on the trace alone — in prolonged arrest, low pulmonary blood flow by itself can shrink the waveform; verify position and ventilation by every means available and follow local protocol","Pull the tube immediately — a flat trace always means oesophageal placement","Ignore the waveform entirely during arrest — capnography has no role in CPR","Stop compressions for two minutes to see whether the trace recovers"], correctAction:0,
+ debrief:"Continuous waveform capnography with clinical assessment is the most reliable tube check there is (2025 AHA, Class 1) — but the same guideline's caveat matters here: after prolonged arrest, low flow can flatten the trace of a correctly placed tube. Verify before you remove; an airway pulled on a misread trace is its own catastrophe."},
+{id:"sc-trauma-leak", presetKey:"leak", stem:"Trauma call: an intubated patient's trace has gone ragged — peak heights wander breath to breath and the plateau looks chewed. Chest movement looks uneven.",
+ actions:["Check the airway systematically — cuff volume and seal, tube position and depth, then the connections — per local protocol","Trust the highest peak as the true EtCO₂ and carry on","Sedate the patient more deeply — movement artefact explains everything","Remove the tube and switch to a supraglottic airway without checking anything first"], correctAction:0,
+ debrief:"Breath-to-breath variability is the leak signature: the sensor sees an inconsistent sample because gas is escaping around the cuff, past a partial obstruction, or at a connection. No single number from a leaking trace is trustworthy — find the leak first."},
+{id:"sc-dka", presetKey:"hypervent", stem:"A 19-year-old with type 1 diabetes is breathing fast and deep — rate 30 — with an EtCO₂ of 19 and a fruity smell on the breath. The glucose meter reads 'HI'.",
+ actions:["Recognise Kussmaul compensation for metabolic acidosis — escalate for DKA assessment and management per local protocol","Coach the patient to slow their breathing down to normalise the EtCO₂","Bag the rate down to 12 a minute — the low EtCO₂ is the problem","Reassure everyone: a low EtCO₂ just means anxiety"], correctAction:0,
+ debrief:"The fast rate and low EtCO₂ are compensation, not the disease: acidotic blood drives deep, rapid breathing to blow off CO₂. In study cohorts with glucose above 550 mg/dL, an EtCO₂ of 21 mmHg or less was 100% specific for DKA. Treat the acidosis per protocol — never 'fix' the breathing that is keeping the patient compensated."},
+{id:"sc-postrosc", presetKey:"hypovent", stem:"ROSC was achieved four minutes ago. The patient remains intubated; the trace shows long, slow waves — rate 7 — and the EtCO₂ has climbed to 56.",
+ actions:["Increase ventilation toward a normal rate and bring the EtCO₂ back toward the normal range, reassessing continuously","Hyperventilate hard to drive the EtCO₂ into the low 20s — lower is safer for the brain","Leave it — a high EtCO₂ after an arrest is expected and harmless","Decrease the ventilation further to rest the lungs"], correctAction:0,
+ debrief:"Post-ROSC, the goal is normocapnia. This trace is hypoventilation: a slow rate with climbing CO₂. But overshooting is its own harm — sustained hyperventilation drops cerebral perfusion. Adjust ventilation modestly, watch the trend settle into the normal range, and reassess."}
+);
+if (typeof window.renderScenList === "function") window.renderScenList();
+
+/* ---------- navigation: gate the new Pro views, run the landing hero ---------- */
+var landPlayer = null;
+try {
+  landPlayer = new WavePlayer("landCanvas", null, null, {});
+  landPlayer.setGeneration(makeGeneration("normal"));
+} catch(e){ landPlayer = null; }
+var GATED12 = { anatomy:1, reference:1 };
+var prevShowView12 = window.showView;
+window.showView = function(name){
+  if (GATED12[name] && !hasPro12()) { toast12("That's part of Capno Pro"); name = "pro"; }
+  var r = prevShowView12(name);
+  if (landPlayer) { if (name === "landing") landPlayer.start(); else landPlayer.stop(); }
+  var mb = $("moreBtn");
+  if (mb && (name === "landing" || name === "anatomy" || name === "reference")) mb.classList.add("on");
+  return r;
+};
+
+/* ---------- boot: fresh installs open on the landing; installs with
+   existing stats (or grandfathered access) keep opening to the trainer ---------- */
+var legacy12 = false, attempts12 = 0;
+try { legacy12 = !!(window.CapnoPro && window.CapnoPro.state().legacy); } catch(e){}
+try { attempts12 = window.CapnoApp.store().attempts.length; } catch(e){}
+if (!legacy12 && !attempts12) window.showView("landing");
+
+window.CapnoV12 = { cards:CLINICAL_CARDS, anatomy:ANATOMY, selectAnat:selectAnat, renderClinCard:renderClinCard };
+})();
+</script>
+<script>
+/* ================= Capno Trainer v1.3 — back navigation =================
+   Added in v1.3 (2026-11-18); promo codes live in the v1.1 script above
+   (the entitlement section). This block is the fleet BACK-NAV-STANDARD:
+   every sub-screen carries a visible back control naming where it returns
+   to, and Android system Back does exactly the same thing — the shell
+   asks window.__capnoBack() first and only exits when it returns false
+   (a top-level screen). The page owns the history: a MutationObserver
+   watches which .view is actually on (the kit's view-transition swap is
+   asynchronous, so post-call class reads race it — DOM truth does not),
+   and navigating to a screen already in the stack pops back to it, which
+   makes every existing navigation path history-consistent. State on the
+   screens themselves (scroll is reset by showView as before; quiz/exam
+   state objects) is never touched by going back. */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+var NAMES13 = { home:"Home", learn:"Learn", quiz:"Quiz", results:"Results",
+  scenarios:"Scenarios", scenrun:"Scenario", player:"Pattern", accuracy:"My Accuracy",
+  settings:"Settings", pro:"Capno Pro", exam:"Timed Exam", drill:"Drill Builder",
+  history:"Score History", anatomy:"Anatomy", reference:"Reference", landing:"Start" };
+var stack13 = [];
+var current13 = null;
+/* Boot sync: the v1.2 boot may still be swapping to the landing screen
+   when this script runs. Until the page settles (load + a beat), the
+   tracker follows the current screen without pushing history; the settle
+   then snapshots the true boot state (screen + empty stack). */
+var bootDone13 = false;
+function settleBoot13(){
+  if (bootDone13) return;
+  bootDone13 = true;
+  current13 = displayed13();
+  stack13 = [];
+  paint13();
+}
+window.addEventListener("load", function(){ setTimeout(settleBoot13, 250); });
+setTimeout(settleBoot13, 2000);
+function displayed13(){
+  var el = document.querySelector(".view.on");
+  return el ? el.id.replace(/^view-/, "") : null;
+}
+function paint13(){
+  var top = stack13.length ? stack13[stack13.length - 1] : null;
+  document.querySelectorAll("[data-back13]").forEach(function(btn){
+    var mode = btn.getAttribute("data-back13");
+    if (mode === "inject") {
+      btn.style.display = top ? "" : "none";
+      if (top) btn.textContent = "← " + (NAMES13[top] || "Back");
+    } else {
+      btn.textContent = top ? ("← " + (NAMES13[top] || "Back")) : btn.getAttribute("data-back13-label");
+    }
+  });
+}
+function onTransition13(){
+  var now = displayed13(); if (!now) return;
+  if (current13 === null) { current13 = now; paint13(); return; }
+  if (now === current13) { paint13(); return; }
+  if (!bootDone13) { current13 = now; paint13(); return; }
+  var idx = stack13.lastIndexOf(now);
+  if (idx >= 0) stack13.length = idx;
+  else stack13.push(current13);
+  current13 = now;
+  paint13();
+}
+function goBack13(){
+  var scrim = $("moreScrim");
+  if (scrim && !scrim.hidden) { scrim.hidden = true; return true; }
+  if (!stack13.length) return false;
+  window.showView(stack13[stack13.length - 1]);
+  return true;
+}
+window.__capnoBack = goBack13;
+
+/* Rewire the sub-screens' existing fixed-target back buttons to true
+   history back (clone-replace drops the v1.0 data-go handler; the
+   original target stays as the empty-stack fallback). */
+["player","scenrun","pro","exam","drill","history","anatomy","reference"].forEach(function(v){
+  var sec = $("view-" + v); if (!sec) return;
+  var btn = sec.querySelector("button.ghost[data-go]"); if (!btn) return;
+  var clone = btn.cloneNode(true);
+  clone.setAttribute("data-back13", "rewire");
+  clone.setAttribute("data-back13-label", btn.textContent);
+  btn.replaceWith(clone);
+  clone.addEventListener("click", function(){
+    if (!goBack13()) window.showView(clone.getAttribute("data-go"));
+  });
+});
+/* Inject a back control into the sub-screens that shipped without one.
+   It renders only when there is a previous screen to return to. */
+var style13 = document.createElement("style");
+style13.textContent = ".backnav13{margin:0 0 10px} input[type=\"text\"]#promoInput, input[type=\"text\"]#promoInputS{background:var(--surface-2);color:var(--on-surface);border:1px solid var(--outline);border-radius:var(--r-sm);padding:9px;font-size:var(--fs-input);min-height:var(--tap-min)}";
+document.head.appendChild(style13);
+["results","accuracy","settings","quiz","landing"].forEach(function(v){
+  var sec = $("view-" + v); if (!sec) return;
+  var btn = document.createElement("button");
+  btn.className = "ghost backnav13";
+  btn.setAttribute("data-back13", "inject");
+  btn.textContent = "← Back";
+  btn.style.display = "none";
+  btn.addEventListener("click", function(){ goBack13(); });
+  sec.insertBefore(btn, sec.firstChild);
+});
+var obs13 = new MutationObserver(function(){ onTransition13(); });
+document.querySelectorAll(".view").forEach(function(v){
+  obs13.observe(v, { attributes:true, attributeFilter:["class"] });
+});
+current13 = displayed13();
+paint13();
+window.CapnoV13 = { stack:function(){ return stack13.slice(); },
+  current:function(){ return current13; }, back:goBack13 };
+})();
+</script>
+</body>
+</html>

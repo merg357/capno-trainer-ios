@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.capnotrainer",
+  "appName": "Capno Trainer",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
