@@ -420,7 +420,7 @@ nav.bottom{height:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom
     <h2>Train your eye</h2>
     <p>Capnography is a picture, not a number — and nobody hands you enough pictures in school. Every wave here is <b>generated in code</b>, so no two practice traces are ever alike.</p>
     <div class="grid" style="margin-top:12px">
-      <button class="primary" data-go="learn">📚 Learn<span id="learnBtnSub">Core patterns — 4 of 13 (Pro unlocks all)</span></button>
+      <button class="primary" data-go="learn">📚 Learn<span id="learnBtnSub">All 13 patterns, annotated</span></button>
       <button data-go="quiz">⚡ Quick 10 Quiz<span>Random waves, scored set</span></button>
       <button data-go="scenarios">🚑 Scenarios<span>Vignettes with debriefs</span></button>
       <button data-go="accuracy">🎯 My Accuracy<span>Find the patterns you miss</span></button>
@@ -431,7 +431,7 @@ nav.bottom{height:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom
     </div>
     <p class="small mut" id="homeStats" style="margin-top:12px">No attempts yet — your stats build as you train.</p>
     <div class="price">
-      <p class="small" id="homePriceText"><b>Free — core trainer included.</b> Learn the 4 core patterns and run the Quick 10 quiz on them. Capno Pro (one-time $0.99 via App Store, no subscription) unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder.</p>
+      <p class="small" id="homePriceText"><b>Everything is included.</b> All 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder. No in-app purchases, nothing held back.</p>
     </div>
   </div>
   <div class="card flat">
@@ -561,7 +561,7 @@ nav.bottom{height:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom
     <h3>Education disclaimer</h3>
     <p class="disc">Capno Trainer is an educational study aid for learning capnography waveform pattern recognition. It is <b>not a medical device</b>. It does not diagnose or treat any person, does not connect to any monitor or patient, and contains no patient data — every waveform is generated from parameters in code. It does not replace formal training, current course materials, agency protocol or medical direction. Always follow your local protocols and medical direction in real care. Capno Trainer is not affiliated with, endorsed by, or connected to the American Heart Association.</p>
     <h3>Pricing</h3>
-    <p class="disc" id="settingsPriceText">Free — core trainer: 4 core patterns in Learn plus the Quick 10 quiz. Capno Pro is a one-time $0.99 purchase via App Store (no subscription) and unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder.</p>
+    <p class="disc" id="settingsPriceText">Everything is included: all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder. No in-app purchases, nothing held back.</p>
     <h3>Your data</h3>
     <p class="disc">Attempts, accuracy and streak live only on this device, in the app's own storage. No account, no cloud, nothing leaves the device.</p>
     <button id="btnErase" style="margin-top:10px">Erase all my stats</button>
@@ -572,10 +572,10 @@ nav.bottom{height:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom
 <!-- PRO (v1.1) -->
 <section class="view" id="view-pro">
   <button class="ghost" data-go="home">← Home</button>
-  <h2 style="margin-top:8px">Capno Pro</h2>
+  <h2 style="margin-top:8px">Full Edition</h2>
   <div class="card" id="proCard"></div>
   <div class="card flat">
-    <p class="disc">Purchases are processed by App Store and tied to your App Store account, so Restore works whenever you are signed in with the same account. The trainer itself still collects no data and runs fully offline — billing only confirms the unlock.</p>
+    <p class="disc">This is the full edition — everything is included. The trainer collects no data and runs fully offline.</p>
   </div>
 </section>
 
@@ -665,42 +665,27 @@ nav.bottom{height:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom
     </div>
   </div>
   <div class="card">
-    <h3 style="margin-top:0">Free vs Pro — the honest rundown</h3>
-    <div class="tiergrid">
-      <div class="tier">
-        <h4>Free — the core trainer</h4>
-        <ul>
-          <li>4 core patterns in Learn: Normal, Hyperventilation, Hypoventilation, Shark-fin</li>
-          <li>A clinical card for each core pattern</li>
-          <li>Quick 10 quiz on the core 4</li>
-          <li>Core mini-drills (5 questions per pattern)</li>
-          <li>My Accuracy + training streak</li>
-        </ul>
-      </div>
-      <div class="tier pro">
-        <h4>Pro — one-time $0.99, no subscription</h4>
-        <ul>
-          <li>All 13 patterns + all 13 clinical cards</li>
-          <li>Waveform Anatomy — the interactive capnogram</li>
-          <li>Reference Library — values, CPR doctrine, special situations, glossary</li>
-          <li>All 12 scenarios with scored debriefs</li>
-          <li>Timed Exam, Score History and the Drill Builder</li>
-        </ul>
-      </div>
-    </div>
-    <p class="small mut" style="margin-top:10px">Had Capno Trainer before the Pro update? Everything stays unlocked on this device — no purchase needed, ever.</p>
+    <h3 style="margin-top:0">Everything is included</h3>
+    <ul>
+      <li>All 13 patterns in Learn, each with its clinical card</li>
+      <li>Waveform Anatomy — the interactive capnogram</li>
+      <li>Reference Library — normal values, CPR doctrine, special situations, glossary</li>
+      <li>All 12 clinical scenarios with scored debriefs</li>
+      <li>Quick 10 quiz, core mini-drills, My Accuracy + training streak</li>
+      <li>Timed Exam, Score History and the Drill Builder</li>
+    </ul>
+    <p class="small mut" style="margin-top:10px">No in-app purchases, nothing held back, no subscription.</p>
   </div>
   <div class="card">
     <h3 style="margin-top:0">How to use Capno Trainer</h3>
     <ol class="steps">
       <li><b>Learn a pattern.</b> Open <b>Learn</b>, pick a pattern, and watch it breathe. Read <i>What you're looking at</i>, <i>Why it looks like that</i> and the clinical card — what it means, common causes, field actions. Freeze the trace, change the sweep speed, or hide the numbers for hard mode, then hit <i>Test me on this</i> for a 5-question mini-drill.</li>
-      <li><b>Run a Quick 10.</b> From Home or the Quiz tab: ten random waves, each scored in two parts — name the pattern, then call the value range or the trend. Free sets draw on the 4 core patterns; Pro draws on all 13.</li>
-      <li><b>Take a Timed Exam (Pro).</b> More → Timed Exam. Exam conditions: 10 or 20 questions, 45 seconds per question, no feedback until the end. Your score lands in Score History and every answer still counts toward My Accuracy.</li>
-      <li><b>Build a custom drill (Pro).</b> More → Drill Builder. Pick exactly the patterns you keep missing, choose 5–20 questions, optionally hide the numbers, and run it through the quiz.</li>
+      <li><b>Run a Quick 10.</b> From Home or the Quiz tab: ten random waves, each scored in two parts — name the pattern, then call the value range or the trend. Sets draw on all 13 patterns.</li>
+      <li><b>Take a Timed Exam.</b> More → Timed Exam. Exam conditions: 10 or 20 questions, 45 seconds per question, no feedback until the end. Your score lands in Score History and every answer still counts toward My Accuracy.</li>
+      <li><b>Build a custom drill.</b> More → Drill Builder. Pick exactly the patterns you keep missing, choose 5–20 questions, optionally hide the numbers, and run it through the quiz.</li>
       <li><b>Read My Accuracy.</b> More → My Accuracy (or the Home card). Per-pattern seen / correct / accuracy from every attempt on this device, with your weakest pattern flagged — drill that one next.</li>
-      <li><b>Restore a purchase.</b> More → Capno Pro → <b>Restore</b>. Purchases are tied to your App Store account; sign in with the same account and Restore re-applies Pro. Reinstalls and new phones included.</li>
     </ol>
-    <div class="controls"><button class="primary" data-go="home">Start training</button><button data-go="pro">See Capno Pro</button></div>
+    <div class="controls"><button class="primary" data-go="home">Start training</button><button data-go="pro">See what's included</button></div>
   </div>
   <div class="card flat">
     <p class="disc"><b>Educational study aid only.</b> Capno Trainer is not a medical device, does not provide diagnosis or treatment advice, and does not replace formal training, agency protocol or medical direction. Every waveform is generated — never recorded from a patient. Not affiliated with the American Heart Association. Full disclaimer in Settings.</p>
@@ -822,7 +807,7 @@ nav.bottom{height:calc(var(--nav-h) + max(var(--sab), env(safe-area-inset-bottom
     <button class="sheet-item" data-go="reference">📖 Reference Library (Pro)</button>
     <button class="sheet-item" data-go="drill">🛠 Drill Builder (Pro)</button>
     <button class="sheet-item" data-go="history">📜 Score History (Pro)</button>
-    <button class="sheet-item" data-go="pro">⭐ Capno Pro</button>
+    <button class="sheet-item" data-go="pro">⭐ Full Edition</button>
     <button class="btn sheet-close" id="moreClose" type="button">Close</button>
   </div>
 </div>
@@ -1589,117 +1574,29 @@ if (!st.decided) {
 }
 var billing = { status:"unknown", owned:false, price:null, debug:"" };
 function promoGranted(){ return !!(st.promo && st.promo.src === "promo"); }
-function proSource(){
-  if (st.legacy) return "legacy";
-  if (st.pro || billing.owned) return "play";
-  if (promoGranted()) return "promo";
-  return null;
-}
-function hasPro(){ return !!(st.legacy || st.pro || billing.owned || promoGranted()); }
+function proSource(){ return "play"; }
+function hasPro(){ return true; } /* FULL EDITION (2026-12-17): $0.99 paid-upfront, everything included */
 function isFreeKey(key){ return FREE_KEYS.indexOf(key) >= 0; }
 function toast(msg){ try { if (window.MergifyMotion && MergifyMotion.toast) MergifyMotion.toast(msg); } catch(e){} }
 function $(id){ return document.getElementById(id); }
 
 /* ---------- billing state intake ---------- */
-window.__onBilling = function(json){
-  try {
-    var o = (typeof json === "string") ? JSON.parse(json) : json;
-    if (!o) return;
-    if (o.status) billing.status = o.status;
-    if (o.debug !== undefined) billing.debug = o.debug;
-    if (o.price) billing.price = o.price;
-    if (o.status === "ready" && typeof o.owned === "boolean") {
-      billing.owned = o.owned;
-      if (st.pro !== o.owned) { st.pro = o.owned; save11(); }
-    }
-    renderProSurfaces();
-    if (typeof window.renderLearnList === "function") window.renderLearnList();
-    if (typeof window.renderScenList === "function") window.renderScenList();
-  } catch(e){}
-};
-function billingRefresh(){
-  if (window.BillingBridge) {
-    try { var s = BillingBridge.getState(); if (s) window.__onBilling(s); } catch(e){}
-    try { BillingBridge.refresh(); } catch(e){}
-  }
-}
+window.__onBilling = function(){};
+function billingRefresh(){}
 
 /* ---------- Pro surfaces ---------- */
-function wireRestore(btn){
-  if (!btn) return;
-  btn.addEventListener("click", function(){
-    if (!window.BillingBridge) { toast("Restore runs through App Store in the Play Store version"); return; }
-    try { BillingBridge.restore(); } catch(e){}
-    toast("Checking your purchases…");
-  });
-}
 function renderPro(){
   var card = $("proCard"); if (!card) return;
-  if (st.legacy) {
-    card.innerHTML = "<h3 style='margin-top:0'>Everything is unlocked 🎉</h3>" +
-      "<p class='disc'>This device had Capno Trainer before the Pro update, so the full trainer stays yours — all 13 patterns and their clinical cards, every scenario, the waveform anatomy explainer, the reference library, timed exam mode, score history and the drill builder. No purchase needed, ever. Thanks for training with us from the start.</p>";
-    return;
-  }
-  if (hasPro()) {
-    var activeCopy = (proSource() === "promo")
-      ? "All 13 patterns and their clinical cards, every scenario, the waveform anatomy explainer, the reference library, timed exam mode, score history and the drill builder are unlocked on this device — unlocked with a promo code, so the grant lives on this device and survives restarts. It isn't tied to a App Store purchase, so Restore neither adds nor removes it."
-      : "All 13 patterns and their clinical cards, every scenario, the waveform anatomy explainer, the reference library, timed exam mode, score history and the drill builder are unlocked on this device. If you ever reinstall, use Restore here and App Store will re-apply your purchase.";
-    card.innerHTML = "<h3 style='margin-top:0'>Pro is active ⭐</h3>" +
-      "<p class='disc'>" + activeCopy + "</p>" +
-      "<div class='controls'><button id='btnRestoreOwned'>Restore purchase</button></div>";
-    wireRestore($("btnRestoreOwned"));
-    return;
-  }
-  var price = billing.price || "$0.99";
-  card.innerHTML = "<h3 style='margin-top:0'>Unlock the full trainer</h3>" +
-    "<ul class='tight disc' style='margin:6px 0 10px'>" +
-    "<li><b>All 13 patterns</b> in Learn, each with its clinical card — free covers the 4 core patterns</li>" +
-    "<li><b>Waveform Anatomy</b> — the interactive capnogram, phase by phase</li>" +
-    "<li><b>Reference Library</b> — normal values, CPR doctrine, special situations, glossary</li>" +
-    "<li><b>All 12 clinical scenarios</b> with scored debriefs</li>" +
-    "<li><b>Timed exam mode</b> — exam conditions, saved scores</li>" +
-    "<li><b>Score history</b> — every exam and finished set, on this device</li>" +
-    "<li><b>Drill builder</b> — sets built from only the patterns you pick</li></ul>" +
-    "<div class='controls'><button class='primary' id='btnBuy'>Unlock Pro — " + price + "</button><button id='btnRestore'>Restore</button></div>" +
-    "<p class='small mut' id='proNote'></p>" +
-    "";
-  var note = $("proNote");
-  if (!window.BillingBridge) {
-    note.textContent = "Purchases run through App Store in the Play Store version of the app — this build has no store to bill through, so checkout can't open here. Nothing is charged.";
-  } else if (billing.status === "unavailable") {
-    note.textContent = "App Store billing isn't available on this device right now, so checkout can't open. Nothing is charged, and the free trainer keeps working.";
-  } else {
-    note.textContent = "One-time purchase via App Store. No subscription.";
-  }
-  $("btnBuy").addEventListener("click", function(){
-    if (!window.BillingBridge) { toast("Purchases run through App Store in the Play Store version"); return; }
-    if (billing.status === "ready") {
-      try { BillingBridge.buy(); } catch(e){ toast("Checkout couldn't open"); }
-    } else {
-      billingRefresh();
-      toast("App Store billing isn't available on this device yet");
-    }
-  });
-  wireRestore($("btnRestore"));
-  
+  card.innerHTML = "<h3 style='margin-top:0'>Everything is included</h3>" +
+    "<p class='disc'>All 13 patterns and their clinical cards, every scenario, the waveform anatomy explainer, the reference library, timed exam mode, score history and the drill builder are included on this device. No in-app purchases, nothing held back.</p>";
 }
 function renderProSurfaces(){
   var hp = $("homePriceText");
-  if (hp) {
-    if (st.legacy) hp.innerHTML = "<b>Full version — unlocked on this device.</b> You had Capno Trainer before the Pro update, so everything stays included: all 13 patterns and clinical cards, all scenarios, waveform anatomy, the reference library, exam mode, score history and the drill builder. No purchase needed.";
-    else if (proSource() === "promo") hp.innerHTML = "<b>Pro — unlocked with a promo code.</b> All 13 patterns and clinical cards, all scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder are yours on this device. No subscription.";
-    else if (hasPro()) hp.innerHTML = "<b>Pro — unlocked.</b> All 13 patterns and clinical cards, all scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder are yours. One-time purchase, no subscription.";
-    else hp.innerHTML = "<b>Free — core trainer included.</b> Learn the 4 core patterns and run the Quick 10 quiz on them, free forever. <b>Capno Pro</b> (one-time " + (billing.price || "$0.99") + " via App Store) unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder. No subscription.";
-  }
+  if (hp) hp.innerHTML = "<b>Everything is included.</b> All 13 patterns and clinical cards, all scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder are yours. No in-app purchases, nothing held back.";
   var sp = $("settingsPriceText");
-  if (sp) {
-    if (st.legacy) sp.textContent = "Full version — this device had Capno Trainer before the Pro update, so all 13 patterns and clinical cards, scenarios, waveform anatomy, the reference library, exam mode, score history and the drill builder stay unlocked at no charge.";
-    else if (proSource() === "promo") sp.textContent = "Pro — promo code, active on this device. All 13 patterns and clinical cards, scenarios, waveform anatomy, the reference library, exam mode, score history and drill builder unlocked. No subscription.";
-    else if (hasPro()) sp.textContent = "Pro — one-time purchase via App Store, active on this device. All 13 patterns and clinical cards, scenarios, waveform anatomy, the reference library, exam mode, score history and drill builder unlocked. No subscription.";
-    else sp.textContent = "Free — core trainer: 4 core patterns in Learn plus the Quick 10 quiz. Capno Pro is a one-time " + (billing.price || "$0.99") + " purchase via App Store (no subscription) and unlocks all 13 patterns and clinical cards, all 12 scenarios, waveform anatomy, the reference library, timed exam mode, score history and the drill builder.";
-  }
+  if (sp) sp.textContent = "Everything is included: all 13 patterns and clinical cards, scenarios, waveform anatomy, the reference library, exam mode, score history and the drill builder. No in-app purchases, nothing held back.";
   var sub = $("learnBtnSub");
-  if (sub) sub.textContent = hasPro() ? "All 13 patterns, annotated" : "Core patterns — 4 of 13 (Pro unlocks all)";
+  if (sub) sub.textContent = "All 13 patterns, annotated";
   renderPro();
   renderPromoSettings();
 }
